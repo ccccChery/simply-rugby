@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="../js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<nav class="navbar navbar-expand-sm navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="javascript:void(0)">Logo</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mynavbar">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="javascript:void(0)">Link</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="javascript:void(0)">Link</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="javascript:void(0)">Link</a>
+                </li>
+            </ul>
+            <form class="d-flex">
+                <input class="form-control me-2" type="text" placeholder="Search">
+                <button class="btn btn-primary" type="button">Search</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<!-- 下面的div就是轮播图的案例 -->
+<!-- 关键是指示符与轮播图片的数量一定要对应上 -->
+<!-- 指示符中的button与下面img的数量要对应，记得button中的data-bs-slide-to从0开始计数 -->
+<!--  -->
+<div id="demo" class="carousel slide" data-bs-ride="carousel">
+
+    <!-- 指示符 -->
+    <div class="carousel-indicators">
+        <button type="button" data-bs-target="#demo" data-bs-slide-to="0" class="active"></button>
+        <button type="button" data-bs-target="#demo" data-bs-slide-to="1"></button>
+        <button type="button" data-bs-target="#demo" data-bs-slide-to="2"></button>
+    </div>
+
+    <!-- 轮播图片，img的src就是图片的地址，这个地址一般不选择我们images文件夹下的  -->
+    <!-- 通常做法是在网上找图片链接，这里就放一个http或https的图片链接,
+这个链接一般会存在数据库中 -->
+    <!-- 要注震的是所有的图片的宽高最好保持一致 -->
+    <!--  -->
+    <div class="carousel-inner">
+        <div class="carousel-item active">
+            <img src="https://static.jyshare.com/images/mix/img_fjords_wide.jpg" class="d-block" style="width:100%">
+        </div>
+        <div class="carousel-item">
+            <img src="https://static.jyshare.com/images/mix/img_nature_wide.jpg" class="d-block" style="width:100%">
+        </div>
+        <div class="carousel-item">
+            <img src="https://static.jyshare.com/images/mix/img_mountains_wide.jpg" class="d-block" style="width:100%">
+        </div>
+    </div>
+
+    <!-- 左右切换按钮 -->
+    <button class="carousel-control-prev" type="button" data-bs-target="#demo" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#demo" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+</div>
+
+<!-- row是bootstrap的网格系统，row代表一行，这一行内的col代表的是列 -->
+<!-- bootstrap指定一行最多有12列，如果按下面来写一列占3份的位置 -->
+<!-- 也可以写成col-2,col-4,col-6,这样写刚好凑12列的标准，每一个div所占宽度都不同 -->
+<!-- 一般用row的地方是需要在一行内左右之间调整布局，不同宽度的区域显示不同的内容 -->
+<!-- 举例:首页的商品列表可以用row+col的方式 -->
+<div class="row">
+    <div class="col">第一列</div>
+    <div class="col">第二列</div>
+    <div class="col">第三列</div>
+    <div class="col">第四列</div>
+</div>
+
+<!-- container是bootstrap常用的容器样式，一般我们会把组件包含在容器中 -->
+<!-- mx-3 my-3 px-4 py-4不仅仅可以用于container中，也可以在其他组件中使用 -->
+<!-- mx-3 my-3 是普通样式margin(外边距),x和y指的是横轴与纵轴两个方向 -->
+<!-- mt-3 mb-3 是普通样式margin(外边距),t指top，b指bottom -->
+<!-- px-4 py-4 是普通样式padding(内边距),x和y指的是横轴与纵轴两个方向  -->
+<!-- pt-4 pb-4 是普通样式padding(内边距),t指top，b指bottom -->
+<!-- bg-success也可以在其他组件中使用，bg是普通样式background(背景)，success表示一种颜色 -->
+<div class="container mx-3 my-3 px-4 py-4 bg-success"></div>
+
+<!-- d-fLex在普通样式中是display:fLex，flex是布局 -->
+<!-- align-items-center是让外层这个div的内部组件垂直方向居中 -->
+<!-- justify-content-center是让外层这个div的内部组件水平方向居中 -->
+<!-- 这种用法还可以直接写在body上，可以看我们写的登录和注册页面 -->
+<!--  -->
+<div class="container d-flex align-items-center justify-content-center">
+    <!-- w-50是基于当前这个div的外层div的宽度为50%，w是width -->
+    <div class="container w-50">
+        aaa
+    </div>
+</div>
+
+<!-- bootstrap5中的table样式很好看，列表我们可以直接用bootstrap5的样式 -->
+<!-- 菜鸟教程中提供的bootstrap5表格的例子够用，可以直接copy -->
+<!-- table-bordered是表格中加边框 -->
+<!-- table-striped是表格中每一行颜色区分 -->
+<!-- table-hover是鼠标移动到这一行有一个选中效果 -->
+<!--  -->
+<div class="table table-bordered table-striped table-hover">
+    <!-- table-primary是表头的颜色，其中primary是颜色 -->
+    <thead class="table-primary">
+    <tr>
+        <td>表头1</td>
+        <td>表头2</td>
+        <td>表头3</td>
+    </tr>
+    </thead>
+    <!-- table-secondary是数据的颜色，其中secondary是颜色 -->
+    <tbody class="table-secondary">
+    <tr>
+        <td>数据1</td>
+        <td>数据2</td>
+        <td>数据3</td>
+    </tr>
+    </tbody>/
+</div>
+</body>
+</html>

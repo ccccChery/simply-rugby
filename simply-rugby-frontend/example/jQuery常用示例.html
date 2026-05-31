@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <!-- 只要用jQuery就一定要导入jquery-3.7.1.min.js -->
+    <!-- jQuery的标志性符号就是$(美元符号) -->
+    <!--  -->
+    <script src="../js/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+<!-- 这是一个文本框，id是fuck，name也是fuck，value是文本框显示的值是123123 -->
+<!-- 一般情况下id和name都保持一致，命名规则，不允许有空格，可以参照java变量的命名规则 -->
+<!-- 注意!!!id和name跟type没有任何关系，type只会是text或password或checkbox等 -->
+<!--  -->
+<input type="text" id="fuck" name="fuck" value="12321">
+<button id="fuckBtn">第一个案例</button>
+<button id="fuckBtn1">第二个案例</button>
+<div>
+    <select id="fuckSelect">
+        <option value="bj">北京</option>
+        <option value="sh">上海</option>
+        <option value="gz">广州</option>
+        <option value="sz">深圳</option>
+    </select>
+</div>
+<div id="fuckShowHideDiv" style="width: 500px; height: 500px;background-color: #e580da">
+    我是用来做隐藏和显示案例的
+</div>
+<button id="fuckShowHideBtn">隐藏或显示</button>
+<div>
+    <table>
+        <thead>
+        <tr>
+            <td>表头1</td>
+            <td>表头2</td>
+            <td>表头3</td>
+        </tr>
+        </thead>
+        <tbody id="fuckTableData"></tbody>
+    </table>
+</div>
+<!-- -个html文件就写一个script标签就好，所有的jquery代码都可以写在这个标签内 -->
+<script>
+    //这种写法大家要注意，其含义是当html页面全部组件和
+    //样式都加载完成以后再执行我们的jQuery代码
+    //$(document).ready(function (){
+    //这里写的就是方法或立即执行的jQuery代码
+    //})
+    //所有我们要写的不管是方法，还是立即执行的jQuery代码都要写在这个大括号内
+    $(document).ready(function () {
+        <!-- $('#fuckBtn')是获取一个组件，单引号内的#是必须的， -->
+        <!-- 表示#号后面跟的一定是一个组件的id -->
+        <!-- 所以$('#fuckBtn')是在获取上面button按钮这个组件 -->
+        <!-- on是在指定组件的监听方式以及在当监听到该动作的时候执行的方法 -->
+        <!-- click就是监听的鼠标点击事件，后面的function(e)就是鼠标 -->
+        <!-- 点击后要执行的代码逻辑 -->
+        <!--  -->
+        let fuckValue = $('#fuck').val();
+        //console.log标准的浏览器控制台打印语句，下面打印的就是fuckValue这个变量存的量
+        console.log(fuckValue);
+        //与取值方式类似，但是如果val中有双引号和数据，那就是赋值语句
+        // 相当于给id为fuck的这个组件赋值，值就是Hello
+        $('#fuck').val("Hello");
+    })
+    //这是一个方法，function是固定的方法关键字声明，test就是这个方法的名字
+    //test方法内部执行了一个script语句，alert
+    //很丑的一个弹窗，一般临时用可以，但是不要在项目中用
+    function test() {
+        alert("Hello");
+    }
+
+    //直接写test()，相当于调用了test这个方法，在页面加载成功后直接执行test方法里的代码
+    //为什么要封装成一个test方法呢?是因为这样可以区分页面上的不同功能
+    //提高代码的可读性，找到方法名字就知道这个方法是干什么的了
+    //也可以快速定位是哪里出现的问题
+    test();
+
+    //$('#fuckBtn1')在上面一定有一个id0fuckBtn1的组件，这是一个click点击事件
+    //其中要执行的代码逻辑就是调用test这个方法
+    //注意!注意!注意!#可千万别忘了，#后面才能跟组件的id
+    $('#fuckBtn1').on('click', function (e) {
+        test();
+    })
+
+    //$('#fuckSelect')在上面一定有一个id叫fuckSelect的组件，这是一个选择事件
+    // 一旦下拉选择框的内容有变化，就会执行这里面的方法逻辑
+    $('#fuckSelect').change(function () {
+        //想下拉选择框值被选中的时候，用很丑的弹出框显示一个选择的是哪一个值
+        alert($('#fuckSelect').val());
+    })
+
+    //$('#fuckShowHideBtn')在上面一定有一个id叫fuckShowHideBtn的组件，这是一个点击事件
+    $('#fuckShowHideBtn').on('click', function (e) {
+        //$('#fuckShowHideDiv')在上面一定有一个id叫fuckShowHideDiv的组件,
+        //toggle是控制隐藏和显示的方法，如果当前状态是隐藏，那么执行后就显示
+        //如果当前状态是显示，那么执行后就隐藏
+        //也可以控制单向的隐藏和显示
+        //显示的方法:$('#fuckShowHideDiv').show();
+        //隐藏的方法:$('#fuckShowHideDiv').hide();
+        $('#fuckShowHideDiv').toggle();
+    })
+
+    //这个方法就是在构建动态的表格内的数据
+    function creatTableData() {
+        //获取一个id叫fuckTableData的组件，并且把这个组件给一个变量叫tbody的
+        let tbody = $('#fuckTableData');
+        //for循环执行10次，0-9
+        for (let i = 0; i < 10; i++) {
+            //rowDataHtml这个变量存的就是一行致据的html代码
+            let rowDataHtml = '<tr>' +
+                '<td>' + i + '</td>' +
+                '<td>' + i + '</td>' +
+                '<td>' + i + '</td>' +
+                '</tr>'
+            //这个组件的append方法就是在这个组件内持续添加html代码
+            //也就是将我们上面的rowDataHtml添加到这个组件内
+            tbody.append(rowDataHtml);
+        }
+    }
+
+
+    //页面访问就执行createTableData这个方法
+    creatTableData();
+
+    //这个就是最主要的与后端进行交互的ajax方法
+    //这个方法可以套进任何一个按钮的点击事件中，也可以直接放在外面首次访问或剧新页面直接执行
+    $.ajax({
+        //这个urL就是访问到springboot的哪一个controller的哪一个方法上
+        //具体看controller写的注释
+        url:'http://localhost:8880/product/getlist',
+        //type目前只会有两种一个是GET一个P0ST，要看controller的方法上是
+        //GetMapping还是PostMapping
+        type:'GET',
+        //data中的内容就是我们要传递给后端方法参数中的内容
+        //例如:nickName:'Eric'
+        //冒号前的nickName必须要要跟controller内的方法定义的参数名称保持一致
+        //注意!!!!严格区分大小写
+        //冒号后的'Eric'可以替换为jquery去获取文本框里的值的方法
+        //如下所示:那么我在Springboot中的定义就是
+        //public List<Product> getList(String keyWord){
+        // }
+        //如果Springboot这边是这样定义的:
+        //public Result<User> register(user user){}
+        //那么参数就要对应到User这个类中的属性，详见entity包下的类
+        data:{
+            keyWord:'Eric',
+        },
+        //success就是请求springboot成功以后的方法执行，也叫回调函数(这个计算机术语)
+        success:function(data){
+            //data中的内容就是spcingboot里给我们返回的数据
+            //我们已经定义了返回给前端的结构必须包含三项内容
+            //code,msg,data
+            //code就是状态码200永远都是表示成功的，其他状态码就要看msg返回的是什么
+            //就直接给用户显示什么
+            //data里面就是后端要给我们返回的数据
+            //返回的数据可能是一个实体类的对象，可以是一个Integer，可以是一个string
+            //也可以是一个List，所以具体要看返回的是什么再用相对应的处理方法
+            //去code,msg,data的方式就是:
+            //data.code,data.msg,data.data
+        },
+        error:function(error){
+            //error并不是我们能控制的网络错误。这种错误一般在springboot项目的控制台
+            //会报出exception这样的异常信息，才会走到这里面。
+            //这个信息可以直接给用户做显示即可，最后再补一句通联系管理员即可
+        }
+    })
+</script>
+</body>
+</html>

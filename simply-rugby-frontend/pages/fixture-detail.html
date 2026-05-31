@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Fixture Detail</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script src="../js/app-chrome.js"></script>
+    <style>
+        :root{--field:#4f7f45;--field-deep:#27452b;--field-soft:#edf4e8;--brown:#7a5a3a;--orange:#d98a2b;--cream:#fbfaf5;--panel:#fffef9;--line:#d9e3d3;--ink:#183222;--muted:#667765;--shadow:0 16px 40px rgba(24,50,34,.08)}
+        body { background:
+            radial-gradient(circle at top left,rgba(79,127,69,.15),transparent 30%),
+            radial-gradient(circle at bottom right,rgba(217,138,43,.08),transparent 24%),
+            linear-gradient(180deg,#f7f5ee 0%,#f1f4ec 100%);
+            color:var(--ink); }
+        .d-none { display:none !important; }
+        .top-navbar { background:rgba(251,250,245,.96); border-bottom:1px solid rgba(79,127,69,.18); box-shadow:0 8px 22px rgba(24,50,34,.06); padding:12px 24px; backdrop-filter:blur(14px); }
+        .top-navbar .btn-outline-dark{border-color:rgba(39,69,43,.24);color:var(--field-deep);background:rgba(255,255,255,.55)}
+        .top-navbar .btn-outline-dark:hover{background:var(--field-soft);border-color:rgba(39,69,43,.4);color:var(--field-deep)}
+        .top-navbar .btn-primary,.btn-primary { background:var(--field); border-color:var(--field); }
+        .top-navbar .btn-primary:hover,.btn-primary:hover,.top-navbar .btn-primary:focus,.btn-primary:focus { background:var(--field-deep); border-color:var(--field-deep); }
+        .btn-outline-secondary{border-color:rgba(39,69,43,.24);color:var(--field-deep)}
+        .btn-outline-secondary:hover,.btn-outline-secondary:focus{background:var(--field-soft);border-color:rgba(39,69,43,.4);color:var(--field-deep)}
+        .page-shell { padding-top:96px; }
+        .fixture-detail-shell { max-width:1400px; margin:0 auto; display:flex; flex-direction:column; gap:26px; color:var(--ink); }
+        .fixture-detail-header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+        .fixture-detail-title { margin:0; font-size:2.3rem; font-weight:800; letter-spacing:-.03em; color:var(--field-deep); }
+        .fixture-detail-subtitle { margin:10px 0 0; color:var(--muted); max-width:980px; font-size:1.04rem; }
+        .fixture-detail-card { background:var(--panel); border:1px solid var(--line); border-radius:28px; box-shadow:var(--shadow); }
+        .fixture-meta-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+        .fixture-meta-item { background:linear-gradient(180deg,rgba(79,127,69,.06),rgba(255,255,255,.88)); border:1px solid rgba(121,140,115,.16); border-radius:20px; padding:18px; }
+        .fixture-meta-label { color:#6f7f6d; font-size:.78rem; text-transform:uppercase; letter-spacing:.14em; font-weight:800; }
+        .fixture-meta-value { margin-top:8px; font-size:1.08rem; font-weight:800; color:var(--ink); }
+        .fixture-pill { display:inline-flex; align-items:center; padding:8px 12px; border-radius:999px; font-weight:800; font-size:.85rem; letter-spacing:.04em; }
+        .fixture-pill.scheduled { background:rgba(79,127,69,.12); color:var(--field-deep); }
+        .fixture-pill.completed { background:rgba(121,90,58,.14); color:var(--brown); }
+        .fixture-pill.cancelled { background:#fff1ef; color:#b63a32; }
+        .fixture-section-title { font-size:1.12rem; font-weight:800; margin:0; color:var(--field-deep); }
+        .fixture-section-subtitle { margin-top:6px; color:var(--muted); }
+        .squad-table td, .squad-table th { vertical-align:middle; }
+        .modal { display:none; background:rgba(24,50,34,.42); }
+        .modal.show { display:block; }
+    </style>
+</head>
+<body>
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu">
+    <div class="offcanvas-header border-bottom p-4">
+        <h5 class="offcanvas-title fw-bold">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <ul class="nav flex-column py-3 px-2" id="sidebarNavMenu"></ul>
+    </div>
+</div>
+
+<div class="top-navbar d-flex justify-content-between align-items-center fixed-top">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-list fs-3" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" style="cursor:pointer"></i>
+        <h5 class="mb-0 fw-bold">Simply Rugby</h5>
+        <a href="../index.html" class="btn btn-outline-dark btn-sm ms-3 px-4 rounded-pill">Home</a>
+    </div>
+    <div class="d-flex align-items-center gap-4">
+        <i class="bi bi-envelope fs-4"></i>
+        <div id="noLoginArea" class="d-none">
+            <a href="../login_bootstrap.html" class="btn btn-primary btn-sm px-4">Login</a>
+            <a href="../register_bootstrap.html" class="btn btn-outline-secondary btn-sm px-3">Sign Up</a>
+        </div>
+        <div id="loggedInArea" class="d-flex align-items-center gap-3 d-none">
+            <span class="fw-semibold" id="welcomeText">Welcome, Guest</span>
+            <button class="btn btn-outline-danger btn-sm px-4 rounded-pill" id="logoutBtn">Log out</button>
+        </div>
+    </div>
+</div>
+
+<div class="page-shell">
+    <div class="container py-4">
+        <div class="fixture-detail-shell">
+            <div class="fixture-detail-header">
+                <div>
+                    <button id="backToFixtureListBtn" type="button" class="btn btn-outline-secondary btn-sm mb-3"><i class="bi bi-arrow-left me-2"></i>Back To Schedule</button>
+                    <h2 class="fixture-detail-title" id="fixtureDetailTitle">Fixture Detail</h2>
+                    <p class="fixture-detail-subtitle" id="fixtureDetailSubtitle">Loading fixture information...</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button id="editFixtureBtn" type="button" class="btn btn-primary d-none"><i class="bi bi-calendar2-week me-2"></i>Edit Schedule</button>
+                    <button id="manageSquadBtn" type="button" class="btn btn-primary d-none"><i class="bi bi-people me-2"></i>Manage Squad</button>
+                    <button id="editMatchRecordBtn" type="button" class="btn btn-primary d-none"><i class="bi bi-journal-text me-2"></i>Edit Match Record</button>
+                </div>
+            </div>
+
+            <div id="fixtureDetailBody" class="fixture-detail-card p-4">
+                <div class="text-center text-muted py-5">
+                    <div class="spinner-border spinner-border-sm me-2"></div>Loading fixture...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="fixtureDetailFeedbackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="fixtureDetailFeedbackTitle">Fixture Notice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="fixtureDetailFeedbackBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>AppChrome.init();</script>
+<script src="../js/fixture-detail-page.js"></script>
+</body>
+</html>

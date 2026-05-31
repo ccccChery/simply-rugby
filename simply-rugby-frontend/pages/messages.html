@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Messages</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script src="../js/app-chrome.js"></script>
+    <style>
+        :root{--field:#4f7f45;--field-deep:#27452b;--field-soft:#edf4e8;--brown:#7a5a3a;--orange:#d98a2b;--cream:#fbfaf5;--panel:#fffef9;--line:#d9e3d3;--ink:#183222;--muted:#667765;--shadow:0 16px 40px rgba(24,50,34,.08)}
+        body{
+            position:relative;
+            min-height:100vh;
+            background:linear-gradient(180deg,#f7f5ee 0%,#f3f4ed 58%,#eff3ea 100%);
+            color:var(--ink);
+            overflow-x:hidden;
+        }
+        body::before{
+            content:"";
+            position:fixed;
+            inset:0;
+            pointer-events:none;
+            background:
+                radial-gradient(circle at 10% 10%,rgba(79,127,69,.14),transparent 28%),
+                radial-gradient(circle at 88% 14%,rgba(217,138,43,.08),transparent 24%),
+                radial-gradient(circle at 14% 76%,rgba(79,127,69,.08),transparent 26%);
+            z-index:0;
+        }
+        body > *{
+            position:relative;
+            z-index:1;
+        }
+        .d-none { display:none !important; }
+        .modal { display:none; background:rgba(24,50,34,.42); }
+        .modal.show { display:block; }
+        #composeMessageModal { z-index: 1060; }
+        #messageFeedbackModal { z-index: 1080; }
+        .top-navbar{
+            background:rgba(251,250,245,.96);
+            border-bottom:1px solid rgba(79,127,69,.18);
+            box-shadow:0 8px 22px rgba(24,50,34,.06);
+            padding:12px 24px;
+            backdrop-filter:blur(14px);
+        }
+        .top-navbar .btn-outline-dark{border-color:rgba(39,69,43,.24);color:var(--field-deep);background:rgba(255,255,255,.55)}
+        .top-navbar .btn-outline-dark:hover{background:var(--field-soft);border-color:rgba(39,69,43,.4);color:var(--field-deep)}
+        .page-shell { padding-top:96px; }
+        .messages-shell { display:flex; flex-direction:column; gap:26px; color:var(--ink); }
+        .messages-header { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; flex-wrap:wrap; }
+        .messages-title { margin:0; font-size:2.15rem; font-weight:800; letter-spacing:-.03em; color:var(--field-deep); }
+        .messages-subtitle { margin:10px 0 0; color:var(--muted); max-width:920px; font-size:1.03rem; }
+        .messages-layout { display:grid; grid-template-columns:minmax(320px,420px) minmax(360px,1fr); gap:24px; align-items:start; }
+        .messages-panel {
+            background:var(--panel);
+            border:1px solid var(--line);
+            border-radius:26px;
+            box-shadow:var(--shadow);
+            overflow:hidden;
+        }
+        .panel-header {
+            padding:22px 24px;
+            border-bottom:1px solid rgba(121,140,115,.18);
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:12px;
+            background:linear-gradient(180deg,rgba(79,127,69,.08),rgba(255,255,255,.65));
+        }
+        .panel-title { margin:0; font-size:1.16rem; font-weight:800; color:var(--field-deep); }
+        .panel-subtitle { color:var(--muted); font-size:.95rem; }
+        .message-list { max-height:680px; overflow-y:auto; background:rgba(255,255,255,.58); }
+        .message-item {
+            padding:18px 22px;
+            border-bottom:1px solid rgba(121,140,115,.14);
+            cursor:pointer;
+            transition:background .2s ease, transform .2s ease;
+        }
+        .message-item:hover { background:rgba(79,127,69,.06); }
+        .message-item.active {
+            background:linear-gradient(90deg,rgba(79,127,69,.12),rgba(217,138,43,.08));
+            box-shadow:inset 4px 0 0 var(--field);
+        }
+        .message-item.unread .message-title-row { font-weight:700; }
+        .message-title-row { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+        .message-meta { margin-top:8px; color:#74836f; font-size:.92rem; display:flex; gap:12px; flex-wrap:wrap; }
+        .message-preview { margin-top:10px; color:#50624f; line-height:1.6; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+        .message-badge {
+            display:inline-flex;
+            align-items:center;
+            padding:6px 10px;
+            border-radius:999px;
+            background:rgba(79,127,69,.12);
+            color:var(--field-deep);
+            font-size:.78rem;
+            font-weight:800;
+            letter-spacing:.04em;
+        }
+        .message-detail-body { padding:24px 24px 28px; min-height:420px; }
+        .message-empty { padding:56px 30px; color:var(--muted); text-align:center; }
+        .message-detail-title { margin:0; font-size:1.56rem; font-weight:800; line-height:1.35; color:var(--field-deep); }
+        .message-detail-meta { margin-top:14px; color:var(--muted); display:flex; flex-wrap:wrap; gap:14px; }
+        .message-detail-content { margin-top:24px; line-height:1.8; color:#2d4331; white-space:pre-wrap; }
+        .recipient-list {
+            border:1px solid rgba(121,140,115,.2);
+            border-radius:20px;
+            padding:10px 0;
+            max-height:280px;
+            overflow-y:auto;
+            background:linear-gradient(180deg,rgba(79,127,69,.05),rgba(255,255,255,.85));
+        }
+        .recipient-row {
+            padding:12px 16px;
+            border-bottom:1px solid rgba(121,140,115,.14);
+            display:flex;
+            justify-content:space-between;
+            gap:12px;
+            align-items:center;
+        }
+        .recipient-row:last-child { border-bottom:0; }
+        .recipient-meta { color:#70806d; font-size:.9rem; }
+        .empty-state {
+            padding:40px 24px;
+            border:1px dashed rgba(79,127,69,.28);
+            border-radius:22px;
+            text-align:center;
+            color:var(--muted);
+            background:rgba(255,255,255,.74);
+        }
+        .modal-content{background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 48px rgba(24,50,34,.14)}
+        .modal-header,.modal-footer{border-color:rgba(121,140,115,.16)}
+        .modal-title{font-weight:800;color:var(--field-deep)}
+        .form-control,.form-select{border-radius:16px;border-color:rgba(121,140,115,.3);background:#fffef9}
+        .form-control:focus,.form-select:focus{border-color:rgba(79,127,69,.55);box-shadow:0 0 0 .2rem rgba(79,127,69,.14)}
+        .btn-primary{background:var(--field);border-color:var(--field)}
+        .btn-primary:hover,.btn-primary:focus{background:var(--field-deep);border-color:var(--field-deep)}
+        .btn-outline-secondary{border-color:rgba(39,69,43,.24);color:var(--field-deep)}
+        .btn-outline-secondary:hover,.btn-outline-secondary:focus{background:var(--field-soft);border-color:rgba(39,69,43,.4);color:var(--field-deep)}
+        .btn-close{filter:saturate(.2) opacity(.85)}
+        @media (max-width: 991px) {
+            .messages-layout { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu">
+    <div class="offcanvas-header border-bottom p-4">
+        <h5 class="offcanvas-title fw-bold">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <ul class="nav flex-column py-3 px-2" id="sidebarNavMenu"></ul>
+    </div>
+</div>
+
+<div class="top-navbar d-flex justify-content-between align-items-center fixed-top">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-list fs-3" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" style="cursor:pointer"></i>
+        <h5 class="mb-0 fw-bold">Simply Rugby</h5>
+        <a href="../index.html" class="btn btn-outline-dark btn-sm ms-3 px-4 rounded-pill">Home</a>
+    </div>
+    <div class="d-flex align-items-center gap-4">
+        <i class="bi bi-envelope fs-4"></i>
+        <div id="noLoginArea" class="d-none">
+            <a href="../login_bootstrap.html" class="btn btn-primary btn-sm px-4">Login</a>
+            <a href="../register_bootstrap.html" class="btn btn-outline-secondary btn-sm px-3">Sign Up</a>
+        </div>
+        <div id="loggedInArea" class="d-flex align-items-center gap-3 d-none">
+            <span class="fw-semibold" id="welcomeText">Welcome, Guest</span>
+            <button class="btn btn-outline-danger btn-sm px-4 rounded-pill" id="logoutBtn">Log out</button>
+        </div>
+    </div>
+</div>
+
+<div class="page-shell">
+    <div class="container py-4">
+        <div class="messages-shell">
+            <div class="messages-header">
+                <div>
+                    <h2 class="messages-title">Messages</h2>
+                    <p class="messages-subtitle">Review club reminders, training updates, fixture notices, and direct messages from member secretary, coaches, or schedule assistants.</p>
+                </div>
+                <button id="composeMessageBtn" type="button" class="btn btn-primary d-none"><i class="bi bi-pencil-square me-2"></i>Compose Message</button>
+            </div>
+
+            <div id="messageAccessState" class="empty-state d-none"></div>
+
+            <div class="messages-layout">
+                <div class="messages-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3 class="panel-title">Inbox</h3>
+                            <div class="panel-subtitle" id="inboxSummary">Loading messages...</div>
+                        </div>
+                    </div>
+                    <div id="messageList" class="message-list">
+                        <div class="message-empty"><div class="spinner-border spinner-border-sm me-2"></div>Loading inbox...</div>
+                    </div>
+                </div>
+
+                <div class="messages-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3 class="panel-title">Message Detail</h3>
+                            <div class="panel-subtitle">Open a message from the inbox to read the full content.</div>
+                        </div>
+                    </div>
+                    <div id="messageDetailBody" class="message-detail-body">
+                        <div class="message-empty">Select a message from the inbox to view the details here.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="messageFeedbackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="messageFeedbackTitle">Message Notice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="messageFeedbackBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="composeMessageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="composeMessageForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Compose Message</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-4">
+                        <div class="col-lg-5">
+                            <div class="mb-3">
+                                <label class="form-label">Message Type</label>
+                                <select id="messageType" class="form-select" required></select>
+                            </div>
+                            <div id="messageTargetWrapper" class="mb-3 d-none">
+                                <label class="form-label" id="messageTargetLabel">Related Item</label>
+                                <select id="messageTargetId" class="form-select"></select>
+                                <div class="form-text" id="messageTargetHelp"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Title</label>
+                                <input type="text" id="messageTitle" class="form-control" required maxlength="120">
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label">Content</label>
+                                <textarea id="messageContent" class="form-control" rows="9" required placeholder="Write the message you want to send."></textarea>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label mb-0">Recipients</label>
+                                <div class="text-muted small">Select one or more active users</div>
+                            </div>
+                            <div id="messageRecipientList" class="recipient-list">
+                                <div class="px-3 py-4 text-muted text-center">Loading recipients...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+AppChrome.init();
+$(function () {
+    const API_ROOT = window.API_BASE || 'http://localhost:8000';
+    const token = localStorage.getItem('token');
+    let currentUser = null;
+    let inboxMessages = [];
+    let recipientOptions = [];
+    let composeMeta = { allowedMessageTypes: [], trainingTargets: [], fixtureTargets: [] };
+
+    bindEvents();
+
+    if (!token) {
+        $('#messageAccessState').removeClass('d-none').text('Log in to review your messages.');
+        $('#messageList').html('<div class="message-empty">Log in to open your inbox.</div>');
+        return;
+    }
+
+    loadCurrentUserContext().always(function () {
+        loadComposeMeta().always(function () {
+            if (canSendMessages()) {
+                $('#composeMessageBtn').removeClass('d-none');
+            }
+            loadInbox();
+        });
+    });
+
+    function bindEvents() {
+        $('#composeMessageBtn').on('click', function () {
+            openComposeModal();
+        });
+
+        $('#messageType').on('change', function () {
+            syncTargetUi();
+        });
+
+        $('#messageTargetId').on('change', function () {
+            loadRecipientOptions();
+        });
+
+        $(document).on('click.messages', '.message-item', function () {
+            openMessageDetail($(this).attr('data-recipient-id'));
+        });
+
+        $('#composeMessageForm').on('submit', function (e) {
+            e.preventDefault();
+            sendMessage();
+        });
+    }
+
+    function getAuthHeaders() {
+        return token ? { Authorization: 'Bearer ' + token } : {};
+    }
+
+    function normalizeSystemRole(roleName) {
+        const value = String(roleName == null ? '' : roleName).trim().toLowerCase();
+        if (value === 'coach') {
+            return 'coach';
+        }
+        if (value === 'schedule assistant') {
+            return 'schedule assistant';
+        }
+        if (value === 'membership secretary' || value === 'member secretary' || value === 'admin') {
+            return 'member secretary';
+        }
+        return 'member';
+    }
+
+    function canSendMessages() {
+        return Array.isArray(composeMeta.allowedMessageTypes) && composeMeta.allowedMessageTypes.length > 0;
+    }
+
+    function showFeedbackModal(title, message) {
+        $('#messageFeedbackTitle').text(title || 'Message Notice');
+        $('#messageFeedbackBody').text(message || '');
+        const feedbackEl = $('#messageFeedbackModal')[0];
+        const feedbackModal = bootstrap.Modal.getOrCreateInstance(feedbackEl);
+        feedbackEl.style.zIndex = '1080';
+        $(feedbackEl).appendTo(document.body);
+        feedbackModal.show();
+    }
+
+    function escapeHtml(text) {
+        return String(text == null ? '' : text)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    function loadCurrentUserContext() {
+        return $.ajax({
+            url: API_ROOT + '/user/getUserInfo',
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                currentUser = res.data || null;
+            },
+            error: function () {
+                currentUser = null;
+            }
+        });
+    }
+
+    function loadInbox() {
+        $('#messageList').html('<div class="message-empty"><div class="spinner-border spinner-border-sm me-2"></div>Loading inbox...</div>');
+        $.ajax({
+            url: API_ROOT + '/message/list',
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                inboxMessages = Array.isArray(res.data) ? res.data : [];
+                renderInbox();
+            },
+            error: function () {
+                $('#messageList').html('<div class="message-empty">Unable to load messages right now.</div>');
+                $('#inboxSummary').text('Inbox unavailable');
+            }
+        });
+    }
+
+    function renderInbox() {
+        const unreadCount = inboxMessages.filter(function (message) { return !message.read; }).length;
+        $('#inboxSummary').text(inboxMessages.length ? (unreadCount ? unreadCount + ' unread message(s)' : 'All caught up') : 'No messages yet');
+        if (!inboxMessages.length) {
+            $('#messageList').html('<div class="message-empty">No messages have been sent to this account yet.</div>');
+            $('#messageDetailBody').html('<div class="message-empty">Select a message from the inbox to view the details here.</div>');
+            return;
+        }
+
+        $('#messageList').html(inboxMessages.map(function (message) {
+            return '<div class="message-item ' + (message.read ? '' : 'unread') + '" data-recipient-id="' + escapeHtml(message.recipientId || '') + '">' +
+                '<div class="message-title-row"><div>' + escapeHtml(message.title || 'Untitled message') + '</div><span class="message-badge">' + escapeHtml(formatMessageType(message.messageType)) + '</span></div>' +
+                '<div class="message-meta"><span>From ' + escapeHtml(message.senderName || 'Club staff') + '</span><span>' + escapeHtml(message.createdTime || '') + '</span></div>' +
+                '<div class="message-preview">' + escapeHtml(message.preview || '') + '</div>' +
+                '</div>';
+        }).join(''));
+        $('#messageDetailBody').html('<div class="message-empty">Select a message from the inbox to view the details here.</div>');
+    }
+
+    function openMessageDetail(recipientId, silent) {
+        if (!recipientId) {
+            return;
+        }
+        $('.message-item').removeClass('active');
+        $('.message-item[data-recipient-id="' + recipientId + '"]').addClass('active');
+        $('#messageDetailBody').html('<div class="message-empty"><div class="spinner-border spinner-border-sm me-2"></div>Loading message detail...</div>');
+
+        $.ajax({
+            url: API_ROOT + '/message/' + encodeURIComponent(recipientId),
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                if (res.code !== 200 || !res.data) {
+                    $('#messageDetailBody').html('<div class="message-empty">' + escapeHtml(res.msg || 'Unable to load this message.') + '</div>');
+                    return;
+                }
+                markLocalMessageAsRead(recipientId);
+                renderMessageDetail(res.data);
+            },
+            error: function () {
+                $('#messageDetailBody').html('<div class="message-empty">Unable to load this message right now.</div>');
+                if (!silent) {
+                    showFeedbackModal('Message Error', 'Unable to load this message right now.');
+                }
+            }
+        });
+    }
+
+    function renderMessageDetail(detail) {
+        $('#messageDetailBody').html(
+            '<div class="message-badge">' + escapeHtml(formatMessageType(detail.messageType)) + '</div>' +
+            '<h4 class="message-detail-title mt-3">' + escapeHtml(detail.title || 'Untitled message') + '</h4>' +
+            '<div class="message-detail-meta">' +
+            '<span><i class="bi bi-person me-2"></i>' + escapeHtml(detail.senderName || 'Club staff') + '</span>' +
+            '<span><i class="bi bi-shield-check me-2"></i>' + escapeHtml(formatRoleName(detail.senderSystemRole)) + '</span>' +
+            '<span><i class="bi bi-clock me-2"></i>' + escapeHtml(detail.createdTime || '') + '</span>' +
+            '</div>' +
+            '<div class="message-detail-content">' + escapeHtml(detail.content || '') + '</div>'
+        );
+    }
+
+    function markLocalMessageAsRead(recipientId) {
+        inboxMessages = inboxMessages.map(function (item) {
+            if (String(item.recipientId) === String(recipientId)) {
+                item.read = true;
+            }
+            return item;
+        });
+        $('.message-item[data-recipient-id="' + recipientId + '"]').removeClass('unread');
+        const unreadCount = inboxMessages.filter(function (message) { return !message.read; }).length;
+        $('#inboxSummary').text(inboxMessages.length ? (unreadCount ? unreadCount + ' unread message(s)' : 'All caught up') : 'No messages yet');
+    }
+
+    function loadComposeMeta() {
+        return $.ajax({
+            url: API_ROOT + '/message/compose-meta',
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                composeMeta = res.data || { allowedMessageTypes: [], trainingTargets: [], fixtureTargets: [] };
+            },
+            error: function () {
+                composeMeta = { allowedMessageTypes: [], trainingTargets: [], fixtureTargets: [] };
+            }
+        });
+    }
+
+    function loadRecipientOptions() {
+        const messageType = $('#messageType').val();
+        const targetId = $('#messageTargetId').val() || '';
+        if (!messageType) {
+            recipientOptions = [];
+            renderRecipientOptions([], 'Select a message type to load eligible recipients.');
+            return $.Deferred().resolve().promise();
+        }
+        if ((messageType === 'TRAINING_REMINDER' || messageType === 'FIXTURE_REMINDER') && !targetId) {
+            recipientOptions = [];
+            renderRecipientOptions([], messageType === 'TRAINING_REMINDER'
+                ? 'Select a training session to load eligible recipients.'
+                : 'Select a fixture to load eligible recipients.');
+            return $.Deferred().resolve().promise();
+        }
+        return $.ajax({
+            url: API_ROOT + '/message/options/recipients?messageType=' + encodeURIComponent(messageType) + (targetId ? '&targetId=' + encodeURIComponent(targetId) : ''),
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                recipientOptions = Array.isArray(res.data) ? res.data : [];
+                renderRecipientOptions([], recipientOptions.length ? '' : 'No eligible recipients are available for the selected item.');
+            },
+            error: function () {
+                recipientOptions = [];
+                renderRecipientOptions([], 'Unable to load recipients right now.');
+            }
+        });
+    }
+
+    function openComposeModal() {
+        $('#composeMessageForm')[0].reset();
+        populateMessageTypes();
+        syncTargetUi();
+        new bootstrap.Modal($('#composeMessageModal')[0]).show();
+    }
+
+    function renderRecipientOptions(selectedIds, emptyMessage) {
+        const selectedSet = new Set((selectedIds || []).map(String));
+        $('#messageRecipientList').html(recipientOptions.length ? recipientOptions.map(function (recipient) {
+            const checked = selectedSet.has(String(recipient.userId));
+            return '<div class="recipient-row"><div><div class="fw-bold">' + escapeHtml(recipient.nickName || '') + '</div><div class="recipient-meta">' + escapeHtml(recipient.email || '') + ' | ' + escapeHtml(recipient.memberCategory || '') + ' | ' + escapeHtml(formatRoleName(recipient.systemRoleName)) + '</div></div><div class="form-check mb-0"><input class="form-check-input recipient-selector" type="checkbox" value="' + escapeHtml(recipient.userId || '') + '"' + (checked ? ' checked' : '') + '><label class="form-check-label">Include</label></div></div>';
+        }).join('') : '<div class="px-3 py-4 text-muted text-center">' + escapeHtml(emptyMessage || 'No recipients are available right now.') + '</div>');
+    }
+
+    function sendMessage() {
+        const messageType = $('#messageType').val();
+        const targetId = $('#messageTargetWrapper').hasClass('d-none') ? null : ($('#messageTargetId').val() || null);
+        if ((messageType === 'TRAINING_REMINDER' || messageType === 'FIXTURE_REMINDER') && !targetId) {
+            showFeedbackModal('Message Validation', messageType === 'TRAINING_REMINDER'
+                ? 'Please select a training session first.'
+                : 'Please select a fixture first.');
+            return;
+        }
+        const recipientIds = $('#messageRecipientList .recipient-selector:checked').map(function () {
+            return $(this).val();
+        }).get();
+        if (!recipientIds.length) {
+            showFeedbackModal('Message Validation', 'Please select at least one recipient.');
+            return;
+        }
+        $.ajax({
+            url: API_ROOT + '/message/send',
+            type: 'POST',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, getAuthHeaders()),
+            data: JSON.stringify({
+                messageType: messageType,
+                targetId: targetId,
+                title: $('#messageTitle').val().trim(),
+                content: $('#messageContent').val().trim(),
+                recipientUserIds: recipientIds
+            }),
+            success: function (res) {
+                if (res.code === 200) {
+                    bootstrap.Modal.getInstance($('#composeMessageModal')[0])?.hide();
+                    showFeedbackModal('Message Sent', 'Your message has been sent successfully.');
+                    if (currentUser) {
+                        loadInbox();
+                    }
+                    return;
+                }
+                showFeedbackModal('Message Error', res.msg || 'Unable to send this message right now.');
+            },
+            error: function () {
+                showFeedbackModal('Message Error', 'Unable to send this message right now.');
+            }
+        });
+    }
+
+    function formatMessageType(type) {
+        const normalized = String(type || '').toUpperCase();
+        if (normalized === 'TRAINING_REMINDER') { return 'Training'; }
+        if (normalized === 'FIXTURE_REMINDER') { return 'Fixture'; }
+        return 'General';
+    }
+
+    function formatRoleName(value) {
+        const normalized = normalizeSystemRole(value);
+        if (normalized === 'member secretary') { return 'Member Secretary'; }
+        if (normalized === 'schedule assistant') { return 'Schedule Assistant'; }
+        if (normalized === 'coach') { return 'Coach'; }
+        return 'Member';
+    }
+
+    function populateMessageTypes() {
+        const select = $('#messageType');
+        const options = (composeMeta.allowedMessageTypes || []).map(function (type) {
+            return '<option value="' + escapeHtml(type) + '">' + escapeHtml(formatMessageType(type)) + '</option>';
+        }).join('');
+        select.html(options);
+    }
+
+    function syncTargetUi() {
+        const messageType = $('#messageType').val();
+        const targetWrapper = $('#messageTargetWrapper');
+        const targetSelect = $('#messageTargetId');
+        if (messageType === 'TRAINING_REMINDER') {
+            targetWrapper.removeClass('d-none');
+            $('#messageTargetLabel').text('Related Training');
+            $('#messageTargetHelp').text('Only players selected for this training can receive the reminder.');
+            targetSelect.html('<option value="">Select a training session</option>' + (composeMeta.trainingTargets || []).map(function (item) {
+                return '<option value="' + escapeHtml(item.targetId || '') + '">' + escapeHtml(item.label || '') + ' - ' + escapeHtml(item.meta || '') + '</option>';
+            }).join(''));
+            if (!composeMeta.trainingTargets || !composeMeta.trainingTargets.length) {
+                targetSelect.html('');
+                recipientOptions = [];
+                renderRecipientOptions([], 'No scheduled training sessions arranged by you are available right now.');
+                return;
+            }
+            renderRecipientOptions([], 'Select a training session to load eligible recipients.');
+            return;
+        }
+        if (messageType === 'FIXTURE_REMINDER') {
+            targetWrapper.removeClass('d-none');
+            $('#messageTargetLabel').text('Related Fixture');
+            $('#messageTargetHelp').text('Only the current matchday squad can receive the fixture reminder.');
+            targetSelect.html('<option value="">Select a fixture</option>' + (composeMeta.fixtureTargets || []).map(function (item) {
+                return '<option value="' + escapeHtml(item.targetId || '') + '">' + escapeHtml(item.label || '') + ' - ' + escapeHtml(item.meta || '') + '</option>';
+            }).join(''));
+            if (!composeMeta.fixtureTargets || !composeMeta.fixtureTargets.length) {
+                targetSelect.html('');
+                recipientOptions = [];
+                renderRecipientOptions([], 'No scheduled fixtures are available right now.');
+                return;
+            }
+            renderRecipientOptions([], 'Select a fixture to load eligible recipients.');
+            return;
+        }
+        targetWrapper.addClass('d-none');
+        targetSelect.html('');
+        loadRecipientOptions();
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.iml
+
+# Java / Maven
+target/
+*.log
+
+# Frontend deps / caches
+node_modules/
+dist/
+build/
+
+# OS / temp
+*.tmp
+*.temp

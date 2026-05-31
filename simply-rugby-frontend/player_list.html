@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simply Rugby - Player List</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="js/jquery-3.7.1.min.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/app-chrome.js"></script>
+    <style>
+        :root{--field:#4f7f45;--field-deep:#27452b;--field-soft:#edf4e8;--brown:#7a5a3a;--orange:#d98a2b;--cream:#fbfaf5;--panel:#fffef9;--line:#d9e3d3;--ink:#183222;--muted:#667765;--shadow:0 16px 40px rgba(24,50,34,.08)}
+        body{background:
+            radial-gradient(circle at top left,rgba(79,127,69,.16),transparent 28%),
+            radial-gradient(circle at bottom right,rgba(217,138,43,.08),transparent 24%),
+            linear-gradient(180deg,#f7f5ee 0%,#f1f4ec 100%);
+            color:var(--ink)}
+        .top-navbar{background:rgba(251,250,245,.96);border-bottom:1px solid rgba(79,127,69,.18);box-shadow:0 8px 22px rgba(24,50,34,.06);padding:12px 24px;backdrop-filter:blur(14px)}
+        .top-navbar .btn-outline-dark{border-color:rgba(39,69,43,.24);color:var(--field-deep);background:rgba(255,255,255,.55)}
+        .top-navbar .btn-outline-dark:hover{background:var(--field-soft);border-color:rgba(39,69,43,.4);color:var(--field-deep)}
+        .top-navbar .btn-primary{background:var(--field);border-color:var(--field)}
+        .top-navbar .btn-primary:hover{background:var(--field-deep);border-color:var(--field-deep)}
+        .page-shell{padding-top:96px}
+        .cursor-pointer{cursor:pointer}
+        .roster-shell{display:flex;flex-direction:column;gap:26px}
+        .roster-title{margin:0;font-size:2.25rem;font-weight:800;letter-spacing:-.03em;color:var(--field-deep)}
+        .roster-subtitle{margin:10px 0 0;color:var(--muted);max-width:760px;font-size:1.04rem}
+        .roster-card{background:var(--panel);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
+        .roster-table{width:100%;border-collapse:separate;border-spacing:0}
+        .roster-table thead th{padding:18px 28px;color:#61715e;font-size:.82rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(180deg,rgba(79,127,69,.08),rgba(255,255,255,.75));border-bottom:1px solid var(--line)}
+        .roster-table tbody td{padding:22px 28px;border-bottom:1px solid rgba(121,140,115,.16);vertical-align:middle}
+        .roster-table tbody tr:last-child td{border-bottom:0}
+        .roster-link{display:block;color:inherit;text-decoration:none;transition:background-color .2s ease}
+        .roster-link:hover{background:rgba(79,127,69,.06)}
+        .player-person{display:flex;align-items:center;gap:16px}
+        .player-avatar{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#f0f4ec,#e1ead8);border:1px solid rgba(79,127,69,.14);color:rgba(39,69,43,.58);font-size:26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+        .roster-tag{display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;background:rgba(79,127,69,.12);color:var(--field-deep);font-weight:700;font-size:.9rem}
+        .btn-link{color:var(--field)!important}
+        .btn-link:hover{color:var(--field-deep)!important}
+        @media(max-width:900px){.roster-table thead{display:none}.roster-table tbody,.roster-table tr,.roster-table td{display:block;width:100%}.roster-table tbody td{padding:14px 22px}.roster-table tbody tr{border-bottom:1px solid rgba(121,140,115,.18)}}
+    </style>
+</head>
+<body>
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+    <div class="offcanvas-header border-bottom p-4">
+        <h5 class="offcanvas-title fw-bold" id="sidebarMenuLabel">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <ul class="nav flex-column py-3 px-2" id="sidebarNavMenu"></ul>
+    </div>
+</div>
+<div class="top-navbar d-flex justify-content-between align-items-center fixed-top">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-list fs-3 cursor-pointer" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"></i>
+        <h5 class="mb-0 fw-bold">Simply Rugby</h5>
+        <a href="index.html" class="btn btn-outline-dark btn-sm ms-3 px-4 rounded-pill">Home</a>
+    </div>
+    <div class="d-flex align-items-center gap-4">
+        <i class="bi bi-envelope fs-4"></i>
+        <div id="noLoginArea" class="d-none"><a href="login_bootstrap.html" class="btn btn-primary btn-sm px-4">Login</a><a href="register_bootstrap.html" class="btn btn-outline-secondary btn-sm px-3">Sign Up</a></div>
+        <div id="loggedInArea" class="d-flex align-items-center gap-3 d-none"><span class="fw-semibold" id="welcomeText">Welcome, Guest</span><button class="btn btn-outline-danger btn-sm px-4 rounded-pill" id="logoutBtn">Log out</button></div>
+    </div>
+</div>
+<div class="page-shell">
+    <div class="container py-4">
+        <div class="roster-shell">
+            <div><h2 class="roster-title">Player Roster</h2><p class="roster-subtitle">Browse registered players and open their profiles from a single list view.</p></div>
+            <div class="roster-card">
+                <div class="table-responsive">
+                    <table class="roster-table">
+                        <thead><tr><th>Player</th><th>Position</th><th>SRU Number</th><th class="text-end">Profile</th></tr></thead>
+                        <tbody id="playerRows"><tr><td colspan="4" class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm"></div> Loading roster...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+$(document).ready(function(){AppChrome.init();$.ajax({url:'http://localhost:8000/public/player/list',type:'GET',success:function(res){if(res.code===200&&res.data.length>0){$('#playerRows').html(res.data.map(function(player){const position=normalizePosition(player.position);return `<tr><td><a class="roster-link" href="player_profile.html?id=${player.id}"><div class="player-person"><div class="player-avatar"><i class="bi bi-person-fill"></i></div><div><div class="fw-bold">${escapeHtml(player.nickName||'Unknown')}</div><div class="text-muted small">${escapeHtml(position||'Unassigned')}</div></div></div></a></td><td>${escapeHtml(position||'N/A')}</td><td>${escapeHtml(player.sruNumber||'N/A')}</td><td class="text-end"><a class="btn btn-link text-decoration-none fw-semibold" href="player_profile.html?id=${player.id}">Open</a></td></tr>`;}).join(''));}else{$('#playerRows').html('<tr><td colspan="4" class="text-center text-muted py-4">No players found.</td></tr>');}},error:function(){$('#playerRows').html('<tr><td colspan="4" class="text-center text-muted py-4">Unable to load players right now.</td></tr>');}});function normalizePosition(position){const allowed=['Full back','Wing','Centre','Fly half','Scrum half','Hooker','Prop','2nd row','Back row'];return allowed.includes(position)?position:'';}function escapeHtml(text){return String(text==null?'':text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');}});
+</script>
+</body>
+</html>

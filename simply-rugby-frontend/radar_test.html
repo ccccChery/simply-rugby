@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Player Radar Analytics</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.js"></script>
+    <style>
+        body { background-color: #f4f6f9; padding: 40px; }
+        .dashboard-card { border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .avatar-placeholder { width: 100px; height: 100px; background-color: #e9ecef; border-radius: 50%; margin-bottom: 15px; }
+        /* 切换按钮的样式 */
+        .radar-btn.active { background-color: #0d6efd; color: white; }
+        .radar-btn { border: 1px solid #dee2e6; color: #6c757d; background: white; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card dashboard-card bg-white p-4">
+        <div class="row">
+            <div class="col-md-4 border-end d-flex flex-column align-items-center justify-content-center text-center p-4">
+                <div class="avatar-placeholder"></div>
+                <h3 class="fw-bold mb-1">Max</h3>
+                <p class="text-primary fw-bold mb-3">Fly-half</p>
+
+                <div class="w-100 text-start mt-4">
+                    <p class="mb-2 text-muted small"><strong>STATUS:</strong> <span class="text-success">Active</span></p>
+                    <p class="mb-2 text-muted small"><strong>SRU NUMBER:</strong> 25442531</p>
+                    <p class="mb-2 text-muted small"><strong>DATE OF BIRTH:</strong> 2005-08-15</p>
+                </div>
+            </div>
+
+            <div class="col-md-8 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0">Skill Assessment</h5>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn radar-btn active" onclick="switchRadar('passing')">Passing</button>
+                        <button type="button" class="btn radar-btn" onclick="switchRadar('tackling')">Tackling</button>
+                        <button type="button" class="btn radar-btn" onclick="switchRadar('kicking')">Kicking</button>
+                    </div>
+                </div>
+
+                <div style="position: relative; height:350px; width:100%">
+                    <canvas id="playerRadarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. 准备我们的 11 维极度精准的测试数据 (模拟从后端拿到的数据)
+    // 记不记得我们之前设计的 1 到 5 分的刻度？这里就是它的用武之地。
+    const radarData = {
+        passing: {
+            labels: ['Standard', 'Spin', 'Pop'], // 3个点 = 三角形
+            data: [4, 5, 3],
+            color: 'rgba(54, 162, 235, 0.5)',
+            borderColor: 'rgb(54, 162, 235)'
+        },
+        tackling: {
+            labels: ['Front', 'Rear', 'Side', 'Scrabble'], // 4个点 = 菱形
+            data: [5, 3, 4, 4],
+            color: 'rgba(255, 99, 132, 0.5)',
+            borderColor: 'rgb(255, 99, 132)'
+        },
+        kicking: {
+            labels: ['Drop', 'Punt', 'Grubber', 'Goal'], // 4个点 = 菱形
+            data: [2, 4, 3, 5],
+            color: 'rgba(75, 192, 192, 0.5)',
+            borderColor: 'rgb(75, 192, 192)'
+        }
+    };
+
+    // 2. 初始化 Chart.js 实例的全局变量
+    let myChart = null;
+    const ctx = document.getElementById('playerRadarChart').getContext('2d');
+
+    // 3. 核心引擎：初始化并渲染雷达图
+    function initChart(type) {
+        const targetData = radarData[type];
+
+        myChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: targetData.labels,
+                datasets: [{
+                    label: type.toUpperCase() + ' SKILLS',
+                    data: targetData.data,
+                    backgroundColor: targetData.color,
+                    borderColor: targetData.borderColor,
+                    borderWidth: 2,
+                    pointBackgroundColor: targetData.borderColor,
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: targetData.borderColor
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        // 【极其关键的刻度锁死】：GU2 规定分数是 1-5，我们把雷达图的极限锁死在 0 到 5。
+                        // 这样图表就不会因为某个分数低而导致比例变形。
+                        min: 0,
+                        max: 5,
+                        ticks: { stepSize: 1 }
+                    }
+                }
+            }
+        });
+    }
+
+    // 4. 神经突触：处理按钮点击与丝滑切换
+    function switchRadar(type) {
+        // 更改按钮的高亮状态
+        document.querySelectorAll('.radar-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // 【最优雅的操作】：不销毁重绘，而是直接修改现有实例的数据，然后调用 update()
+        const targetData = radarData[type];
+        myChart.data.labels = targetData.labels;
+        myChart.data.datasets[0].label = type.toUpperCase() + ' SKILLS';
+        myChart.data.datasets[0].data = targetData.data;
+        myChart.data.datasets[0].backgroundColor = targetData.color;
+        myChart.data.datasets[0].borderColor = targetData.borderColor;
+        myChart.data.datasets[0].pointBackgroundColor = targetData.borderColor;
+        myChart.data.datasets[0].pointHoverBorderColor = targetData.borderColor;
+
+        // 执行重绘动画
+        myChart.update();
+    }
+
+    // 页面加载完毕后，默认渲染 'passing' (三角雷达)
+    window.onload = function() {
+        initChart('passing');
+    };
+</script>
+
+</body>
+</html>

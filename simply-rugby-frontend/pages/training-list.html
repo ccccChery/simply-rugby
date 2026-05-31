@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Training</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script src="../js/app-chrome.js"></script>
+    <style>
+        :root{--field:#4f7f45;--field-deep:#27452b;--field-soft:#edf4e8;--brown:#7a5a3a;--orange:#d98a2b;--cream:#fbfaf5;--panel:#fffef9;--line:#d9e3d3;--ink:#183222;--muted:#667765;--shadow:0 16px 40px rgba(24,50,34,.08)}
+        body { background:
+            radial-gradient(circle at top left,rgba(79,127,69,.15),transparent 30%),
+            radial-gradient(circle at bottom right,rgba(217,138,43,.08),transparent 24%),
+            linear-gradient(180deg,#f7f5ee 0%,#f1f4ec 100%);
+            color:var(--ink); }
+        .d-none { display:none !important; }
+        .modal { display:none; background:rgba(24,50,34,.42); }
+        .modal.show { display:block; }
+        .top-navbar { background:rgba(251,250,245,.96); border-bottom:1px solid rgba(79,127,69,.18); box-shadow:0 8px 22px rgba(24,50,34,.06); padding:12px 24px; backdrop-filter:blur(14px); }
+        .top-navbar .btn-outline-dark{border-color:rgba(39,69,43,.24);color:var(--field-deep);background:rgba(255,255,255,.55)}
+        .top-navbar .btn-outline-dark:hover{background:var(--field-soft);border-color:rgba(39,69,43,.4);color:var(--field-deep)}
+        .top-navbar .btn-primary,.btn-primary { background:var(--field); border-color:var(--field); }
+        .top-navbar .btn-primary:hover,.btn-primary:hover,.top-navbar .btn-primary:focus,.btn-primary:focus { background:var(--field-deep); border-color:var(--field-deep); }
+        .btn-outline-secondary{border-color:rgba(39,69,43,.24);color:var(--field-deep)}
+        .btn-outline-secondary:hover,.btn-outline-secondary:focus{background:var(--field-soft);border-color:rgba(39,69,43,.4);color:var(--field-deep)}
+        .page-shell { padding-top:96px; }
+        #trainingEditModal { z-index: 1060; }
+        #trainingFeedbackModal { z-index: 1080; }
+        #trainingEditModal .modal-dialog { max-width: min(1140px, calc(100vw - 2rem)); }
+        #trainingEditModal .modal-content { max-height: calc(100vh - 3rem); display:flex; }
+        #trainingEditModal form { display:flex; flex-direction:column; min-height:0; width:100%; }
+        #trainingEditModal .modal-body { flex:1 1 auto; overflow:auto; max-height: calc(100vh - 15rem); }
+        #trainingEditModal .modal-footer { flex:0 0 auto; background:var(--panel); border-top:1px solid rgba(121,140,115,.16); position:sticky; bottom:0; z-index:2; }
+        .training-shell { display:flex; flex-direction:column; gap:26px; color:var(--ink); }
+        .training-header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+        .training-title { margin:0; font-size:2.25rem; font-weight:800; letter-spacing:-.03em; color:var(--field-deep); }
+        .training-subtitle { margin:10px 0 0; color:var(--muted); max-width:920px; font-size:1.04rem; }
+        .training-section { display:flex; flex-direction:column; gap:16px; }
+        .training-section-title { margin:0; font-size:1.28rem; font-weight:800; color:var(--field-deep); }
+        .training-section-subtitle { margin:6px 0 0; color:var(--muted); }
+        .training-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,380px)); justify-content:start; gap:20px; }
+        .training-card { background:var(--panel); border:1px solid var(--line); border-radius:26px; box-shadow:var(--shadow); padding:24px; display:flex; flex-direction:column; gap:16px; min-height:290px; }
+        .training-card-head, .training-card-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+        .training-card-title { margin:0; font-size:1.18rem; font-weight:800; line-height:1.35; color:var(--field-deep); }
+        .training-card-subtitle { color:var(--muted); margin-top:6px; }
+        .training-pill { display:inline-flex; align-items:center; padding:8px 12px; border-radius:999px; font-weight:800; font-size:.85rem; letter-spacing:.04em; }
+        .training-pill.scheduled { background:rgba(79,127,69,.12); color:var(--field-deep); }
+        .training-pill.completed { background:rgba(121,90,58,.14); color:var(--brown); }
+        .training-pill.cancelled { background:#fff1ef; color:#b63a32; }
+        .training-meta { display:grid; gap:10px; }
+        .training-meta-item { display:flex; align-items:center; gap:10px; color:#425b49; }
+        .training-focus { border:1px solid rgba(121,140,115,.16); border-radius:20px; background:linear-gradient(180deg,rgba(79,127,69,.06),rgba(255,255,255,.9)); padding:16px; color:#5b6d5a; min-height:88px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+        .training-card-actions { margin-top:auto; }
+        .empty-state { padding:42px 24px; border:1px dashed rgba(79,127,69,.3); border-radius:24px; text-align:center; color:var(--muted); background:rgba(255,255,255,.72); }
+        .option-list { border:1px solid rgba(121,140,115,.18); border-radius:20px; padding:10px 0; max-height:320px; overflow-y:auto; background:linear-gradient(180deg,rgba(79,127,69,.05),rgba(255,255,255,.8)); }
+        .option-row { padding:12px 16px; border-bottom:1px solid #edf2f7; display:flex; justify-content:space-between; gap:12px; align-items:center; }
+        .option-row:last-child { border-bottom:0; }
+        .option-meta { color:#73836f; font-size:.9rem; }
+        .modal-content{background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 48px rgba(24,50,34,.14)}
+        .modal-header,.modal-footer{border-color:rgba(121,140,115,.16)}
+        .form-control,.form-select{border-radius:16px;border-color:rgba(121,140,115,.3);background:#fffef9}
+        .form-control:focus,.form-select:focus{border-color:rgba(79,127,69,.55);box-shadow:0 0 0 .2rem rgba(79,127,69,.14)}
+        @media (max-width:1399px) { .training-grid { grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); } }
+        @media (max-width:767px) { .training-grid { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu">
+    <div class="offcanvas-header border-bottom p-4">
+        <h5 class="offcanvas-title fw-bold">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <ul class="nav flex-column py-3 px-2" id="sidebarNavMenu"></ul>
+    </div>
+</div>
+
+<div class="top-navbar d-flex justify-content-between align-items-center fixed-top">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-list fs-3" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" style="cursor:pointer"></i>
+        <h5 class="mb-0 fw-bold">Simply Rugby</h5>
+        <a href="../index.html" class="btn btn-outline-dark btn-sm ms-3 px-4 rounded-pill">Home</a>
+    </div>
+    <div class="d-flex align-items-center gap-4">
+        <i class="bi bi-envelope fs-4"></i>
+        <div id="noLoginArea" class="d-none">
+            <a href="../login_bootstrap.html" class="btn btn-primary btn-sm px-4">Login</a>
+            <a href="../register_bootstrap.html" class="btn btn-outline-secondary btn-sm px-3">Sign Up</a>
+        </div>
+        <div id="loggedInArea" class="d-flex align-items-center gap-3 d-none">
+            <span class="fw-semibold" id="welcomeText">Welcome, Guest</span>
+            <button class="btn btn-outline-danger btn-sm px-4 rounded-pill" id="logoutBtn">Log out</button>
+        </div>
+    </div>
+</div>
+
+<div class="page-shell">
+    <div class="container py-4">
+        <div class="training-shell">
+            <div class="training-header">
+                <div>
+                    <h2 class="training-title">Training</h2>
+                    <p class="training-subtitle">Head coaches arrange training sessions for their own teams and explicitly save the participant list player by player. Record a start and end time, then confirm attendance and participation minutes once the session is complete.</p>
+                </div>
+                <button id="addTrainingBtn" type="button" class="btn btn-primary d-none"><i class="bi bi-plus-lg me-2"></i>Create Training</button>
+            </div>
+
+            <div id="trainingAccessState" class="empty-state d-none"></div>
+
+            <div class="training-section">
+                <div>
+                    <h3 class="training-section-title">Upcoming Training</h3>
+                    <p class="training-section-subtitle">Sessions that are scheduled and still open for roster planning.</p>
+                </div>
+                <div id="scheduledTrainingGrid" class="training-grid"></div>
+            </div>
+
+            <div class="training-section">
+                <div>
+                    <h3 class="training-section-title">Completed Training</h3>
+                    <p class="training-section-subtitle">Finished sessions with attendance already recorded.</p>
+                </div>
+                <div id="completedTrainingGrid" class="training-grid"></div>
+            </div>
+
+            <div class="training-section">
+                <div>
+                    <h3 class="training-section-title">Cancelled Training</h3>
+                    <p class="training-section-subtitle">Sessions cancelled before delivery.</p>
+                </div>
+                <div id="cancelledTrainingGrid" class="training-grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="trainingFeedbackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="trainingFeedbackTitle">Training Notice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="trainingFeedbackBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="trainingEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="trainingForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="trainingFormTitle">Create Training</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="trainingId">
+                    <div class="row g-4">
+                        <div class="col-lg-5">
+                            <div class="mb-3">
+                                <label class="form-label">Team</label>
+                                <select id="trainingTeamId" class="form-select" required></select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Title</label>
+                                <input type="text" id="trainingTitle" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Start Time</label>
+                                <input type="datetime-local" id="trainingDate" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">End Time</label>
+                                <input type="datetime-local" id="trainingEndTime" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Venue</label>
+                                <input type="text" id="trainingVenue" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Focus</label>
+                                <input type="text" id="trainingFocus" class="form-control" placeholder="e.g. Contact, kicking under pressure">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Activities Undertaken</label>
+                                <textarea id="trainingActivities" class="form-control" rows="4" placeholder="Outline the drills, skills, and activities completed in this session."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Accidents / Injuries</label>
+                                <textarea id="trainingAccidents" class="form-control" rows="3" placeholder="Record any accidents, injuries, or note that none were reported."></textarea>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label">Notes</label>
+                                <textarea id="trainingNotes" class="form-control" rows="4" placeholder="Session notes or preparation details."></textarea>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label mb-0">Selected Players</label>
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="checkbox" id="selectAllTeamPlayers">
+                                    <label class="form-check-label" for="selectAllTeamPlayers">Select Entire Team</label>
+                                </div>
+                            </div>
+                            <div class="option-list" id="trainingPlayerOptionList"></div>
+                            <div class="form-text mt-2">This list is saved per player, so you can bulk select by team and still adjust individuals.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Training</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+AppChrome.init();
+$(function () {
+    const API_ROOT = window.API_BASE || 'http://localhost:8000';
+    const token = localStorage.getItem('token');
+    let currentUser = null;
+    let trainingTeamOptions = [];
+    let trainingPlayerOptions = [];
+
+    bindEvents();
+    if (!token) {
+        $('#trainingAccessState').removeClass('d-none').text('Log in to view or manage training sessions.');
+        return;
+    }
+
+    loadCurrentUserContext().always(function () {
+        if (canCreateTraining()) {
+            loadTrainingTeamOptions().always(function () {
+                if (trainingTeamOptions.length) {
+                    $('#addTrainingBtn').removeClass('d-none');
+                } else {
+                    $('#addTrainingBtn').addClass('d-none');
+                }
+                loadTrainings();
+            });
+            return;
+        }
+        loadTrainings();
+    });
+
+    function getAuthHeaders() {
+        return token ? { Authorization: 'Bearer ' + token } : {};
+    }
+
+    function normalizeSystemRole(roleName) {
+        const value = String(roleName == null ? '' : roleName).trim().toLowerCase();
+        if (value === 'coach') {
+            return 'coach';
+        }
+        if (value === 'membership secretary' || value === 'membership_secretary' || value === 'admin') {
+            return 'member secretary';
+        }
+        return 'member';
+    }
+
+    function canCreateTraining() {
+        return !!(currentUser && normalizeSystemRole(currentUser.systemRoleName) === 'coach');
+    }
+
+    function showFeedbackModal(title, message) {
+        $('#trainingFeedbackTitle').text(title || 'Training Notice');
+        $('#trainingFeedbackBody').text(message || '');
+        const feedbackEl = $('#trainingFeedbackModal')[0];
+        const feedbackModal = bootstrap.Modal.getOrCreateInstance(feedbackEl);
+        feedbackEl.style.zIndex = '1080';
+        $(feedbackEl).appendTo(document.body);
+        feedbackModal.show();
+    }
+
+    function escapeHtml(text) {
+        return String(text == null ? '' : text)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    function appRoot() {
+        const path = window.location.pathname.replace(/\\/g, '/');
+        const pagesIndex = path.toLowerCase().indexOf('/pages/');
+        if (pagesIndex >= 0) {
+            return window.location.origin + path.substring(0, pagesIndex + 1);
+        }
+        return window.location.origin + path.substring(0, path.lastIndexOf('/') + 1);
+    }
+
+    function rootRelative(path) {
+        return appRoot() + path.replace(/^\/+/, '');
+    }
+
+    function openTrainingDetailPage(trainingId, editMode) {
+        const route = 'pages/training-detail.html?trainingId=' + encodeURIComponent(trainingId) + (editMode ? '&edit=1' : '');
+        window.location.href = rootRelative(route);
+    }
+
+    function bindEvents() {
+        $('#addTrainingBtn').on('click', openTrainingEditModal);
+
+        $(document).on('click.training', '.btn-view-training', function () {
+            openTrainingDetailPage($(this).attr('data-id'), false);
+        });
+
+        $(document).on('click.training', '.btn-edit-training', function () {
+            openTrainingDetailPage($(this).attr('data-id'), true);
+        });
+
+        $('#trainingTeamId').on('change', function () {
+            loadTrainingPlayerOptions($(this).val(), []);
+        });
+
+        $('#selectAllTeamPlayers').on('change', function () {
+            $('#trainingPlayerOptionList .training-player-selector').prop('checked', $(this).is(':checked'));
+        });
+
+        $('#trainingForm').on('submit', function (e) {
+            e.preventDefault();
+            saveTraining();
+        });
+    }
+
+    function loadCurrentUserContext() {
+        return $.ajax({
+            url: API_ROOT + '/user/getUserInfo',
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                currentUser = res.data || null;
+            },
+            error: function () {
+                currentUser = null;
+            }
+        });
+    }
+
+    function loadTrainingTeamOptions() {
+        return $.ajax({
+            url: API_ROOT + '/training/options/teams',
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                trainingTeamOptions = Array.isArray(res.data) ? res.data : [];
+                if (!trainingTeamOptions.length && canCreateTraining()) {
+                    $('#trainingAccessState').removeClass('d-none').text('You can only arrange training for teams where you are the head coach.');
+                }
+            }
+        });
+    }
+
+    function loadTrainingPlayerOptions(teamId, selectedPlayerIds) {
+        if (!teamId) {
+            trainingPlayerOptions = [];
+            renderTrainingPlayerOptions([]);
+            return $.Deferred().resolve().promise();
+        }
+        return $.ajax({
+            url: API_ROOT + '/training/options/players?teamId=' + encodeURIComponent(teamId),
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                trainingPlayerOptions = Array.isArray(res.data) ? res.data : [];
+                renderTrainingPlayerOptions(selectedPlayerIds || []);
+            },
+            error: function () {
+                trainingPlayerOptions = [];
+                renderTrainingPlayerOptions([]);
+            }
+        });
+    }
+
+    function renderTrainingPlayerOptions(selectedPlayerIds) {
+        const selectedSet = new Set((selectedPlayerIds || []).map(String));
+        $('#trainingPlayerOptionList').html(trainingPlayerOptions.length ? trainingPlayerOptions.map(function (player) {
+            const checked = selectedSet.has(String(player.playerId));
+            return '<div class="option-row"><div><div class="fw-bold">' + escapeHtml(player.nickName || '') + '</div><div class="option-meta">' + escapeHtml(player.memberCategory || '') + ' | ' + escapeHtml(player.position || 'No position') + '</div></div><div class="form-check mb-0"><input class="form-check-input training-player-selector" type="checkbox" value="' + escapeHtml(player.playerId || '') + '"' + (checked ? ' checked' : '') + '><label class="form-check-label">Include</label></div></div>';
+        }).join('') : '<div class="px-3 py-4 text-muted text-center">No team players are available for selection.</div>');
+        const allChecked = trainingPlayerOptions.length > 0 && trainingPlayerOptions.every(function (player) {
+            return selectedSet.has(String(player.playerId));
+        });
+        $('#selectAllTeamPlayers').prop('checked', allChecked);
+    }
+
+    function loadTrainings() {
+        const loading = '<div class="empty-state"><div class="spinner-border spinner-border-sm me-2"></div>Loading training sessions...</div>';
+        $('#scheduledTrainingGrid').html(loading);
+        $('#completedTrainingGrid').html(loading);
+        $('#cancelledTrainingGrid').html(loading);
+        $.ajax({
+            url: API_ROOT + '/training/list',
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                const list = Array.isArray(res.data) ? res.data : [];
+                if (!list.length) {
+                    $('#trainingAccessState').removeClass('d-none').text('No training sessions are available for your account right now.');
+                } else {
+                    $('#trainingAccessState').addClass('d-none').text('');
+                }
+                renderTrainingSections(list);
+            },
+            error: function () {
+                $('#scheduledTrainingGrid').html('<div class="empty-state">Unable to load training sessions right now.</div>');
+                $('#completedTrainingGrid').html('<div class="empty-state">Unable to load training sessions right now.</div>');
+                $('#cancelledTrainingGrid').html('<div class="empty-state">Unable to load training sessions right now.</div>');
+            }
+        });
+    }
+
+    function renderTrainingSections(list) {
+        renderTrainingSection('#scheduledTrainingGrid', list.filter(function (item) { return String(item.status || '').toUpperCase() === 'SCHEDULED'; }), 'No upcoming training sessions are scheduled yet.');
+        renderTrainingSection('#completedTrainingGrid', list.filter(function (item) { return String(item.status || '').toUpperCase() === 'COMPLETED'; }), 'No completed training sessions have been recorded yet.');
+        renderTrainingSection('#cancelledTrainingGrid', list.filter(function (item) { return String(item.status || '').toUpperCase() === 'CANCELLED'; }), 'There are no cancelled training sessions to show right now.');
+    }
+
+    function renderTrainingSection(containerSelector, list, emptyMessage) {
+        if (!list.length) {
+            $(containerSelector).html('<div class="empty-state">' + emptyMessage + '</div>');
+            return;
+        }
+        $(containerSelector).html(list.map(function (training) {
+            return '<div class="training-card"><div class="training-card-head"><div><h3 class="training-card-title">' + escapeHtml(training.title || '') + '</h3><div class="training-card-subtitle">' + escapeHtml(training.teamName || '') + (training.teamAgeGroup ? ' | ' + escapeHtml(training.teamAgeGroup) : '') + '</div></div><span class="training-pill ' + statusToClass(training.status) + '">' + escapeHtml(formatStatusLabel(training.status)) + '</span></div><div class="training-meta"><div class="training-meta-item"><i class="bi bi-calendar-event"></i><span>' + escapeHtml(formatTimeRange(training.trainingDate, training.endTime)) + '</span></div><div class="training-meta-item"><i class="bi bi-geo-alt"></i><span>' + escapeHtml(training.venue || '') + '</span></div><div class="training-meta-item"><i class="bi bi-person-badge"></i><span>Arranged by ' + escapeHtml(training.coachName || 'Assigned coach') + '</span></div><div class="training-meta-item"><i class="bi bi-people"></i><span>' + escapeHtml(training.participantCount || 0) + ' selected players</span></div></div><div class="training-focus">' + escapeHtml(training.focus || 'No training focus provided yet.') + '</div><div class="training-card-actions"><button type="button" class="btn btn-outline-secondary btn-view-training" data-id="' + escapeHtml(training.id || '') + '">View Detail</button>' + (training.canEdit ? '<button type="button" class="btn btn-primary btn-edit-training" data-id="' + escapeHtml(training.id || '') + '">Manage Training</button>' : '') + '</div></div>';
+        }).join(''));
+    }
+
+    function openTrainingEditModal() {
+        if (!canCreateTraining()) {
+            return;
+        }
+        if (!trainingTeamOptions.length) {
+            showFeedbackModal('Training Error', 'You do not have any coached teams available yet.');
+            return;
+        }
+        $('#trainingForm')[0].reset();
+        $('#trainingId').val('');
+        $('#trainingFormTitle').text('Create Training');
+        $('#trainingTeamId').html(trainingTeamOptions.map(function (team) {
+            return '<option value="' + escapeHtml(team.id || '') + '">' + escapeHtml(team.name || '') + ' (' + escapeHtml(team.ageGroup || '') + ')</option>';
+        }).join(''));
+        const defaultTeamId = String(trainingTeamOptions[0].id || '');
+        $('#trainingTeamId').val(defaultTeamId);
+        loadTrainingPlayerOptions(defaultTeamId, []);
+        new bootstrap.Modal($('#trainingEditModal')[0]).show();
+    }
+
+    function saveTraining() {
+        const selectedPlayerIds = $('#trainingPlayerOptionList .training-player-selector:checked').map(function () {
+            return $(this).val();
+        }).get();
+        if (!selectedPlayerIds.length) {
+            showFeedbackModal('Training Validation', 'Please select at least one player for this training.');
+            return;
+        }
+        $.ajax({
+            url: API_ROOT + '/training/save',
+            type: 'POST',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, getAuthHeaders()),
+            data: JSON.stringify({
+                id: $('#trainingId').val() || null,
+                teamId: $('#trainingTeamId').val() || null,
+                title: $('#trainingTitle').val().trim(),
+                trainingDate: $('#trainingDate').val() || null,
+                endTime: $('#trainingEndTime').val() || null,
+                venue: $('#trainingVenue').val().trim(),
+                focus: $('#trainingFocus').val().trim(),
+                activities: $('#trainingActivities').val().trim(),
+                accidentsInjuries: $('#trainingAccidents').val().trim(),
+                notes: $('#trainingNotes').val().trim(),
+                status: 'SCHEDULED',
+                playerIds: selectedPlayerIds
+            }),
+            success: function (res) {
+                if (res.code === 200) {
+                    bootstrap.Modal.getInstance($('#trainingEditModal')[0])?.hide();
+                    loadTrainings();
+                    showFeedbackModal('Training Saved', 'Training session has been created successfully.');
+                    return;
+                }
+                showFeedbackModal('Training Error', res.msg || 'Unable to save this training right now.');
+            },
+            error: function () {
+                showFeedbackModal('Training Error', 'Unable to save this training right now.');
+            }
+        });
+    }
+
+    function statusToClass(status) {
+        const normalized = String(status || '').toUpperCase();
+        if (normalized === 'COMPLETED') { return 'completed'; }
+        if (normalized === 'CANCELLED') { return 'cancelled'; }
+        return 'scheduled';
+    }
+
+    function formatStatusLabel(status) {
+        const normalized = String(status || '').toUpperCase();
+        if (normalized === 'COMPLETED') { return 'Completed'; }
+        if (normalized === 'CANCELLED') { return 'Cancelled'; }
+        return 'Scheduled';
+    }
+
+    function formatTimeRange(start, end) {
+        if (!start && !end) {
+            return '';
+        }
+        if (!end) {
+            return start || '';
+        }
+        return (start || '') + ' - ' + end;
+    }
+});
+</script>
+</body>
+</html>

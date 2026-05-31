@@ -1,0 +1,1112 @@
+<style>
+    .profile-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        color: #14213d;
+    }
+
+    .profile-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .profile-title {
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+
+    .profile-subtitle {
+        margin: 8px 0 0;
+        color: #6c7a96;
+    }
+
+    .profile-card {
+        background: #fff;
+        border: 1px solid #eef1f5;
+        border-radius: 22px;
+        box-shadow: 0 10px 32px rgba(15, 23, 42, 0.05);
+        overflow: hidden;
+    }
+
+    .profile-section {
+        padding: 22px 24px;
+        border-bottom: 1px solid #edf2f7;
+    }
+
+    .profile-section:last-child {
+        border-bottom: 0;
+    }
+
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    .section-hint {
+        margin-top: -6px;
+        margin-bottom: 16px;
+        color: #7a869f;
+    }
+
+    .profile-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 20px 24px 24px;
+    }
+
+    .profile-btn {
+        border-radius: 14px;
+        padding: 12px 18px;
+        font-weight: 700;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #eef6ff;
+        color: #0d6efd;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .collapse {
+        display: none;
+    }
+
+    .profile-feedback-overlay {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(24, 50, 34, 0.42);
+        backdrop-filter: blur(2px);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.22s ease, visibility 0.22s ease;
+        z-index: 2000;
+    }
+
+    .profile-feedback-overlay.show {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .profile-feedback-dialog {
+        width: min(540px, 100%);
+        background: #fffef9;
+        border: 1px solid #d9e3d3;
+        border-radius: 26px;
+        box-shadow: 0 24px 48px rgba(24, 50, 34, 0.14);
+        overflow: hidden;
+        transform: translateY(12px) scale(0.98);
+        transition: transform 0.22s ease;
+    }
+
+    .profile-feedback-overlay.show .profile-feedback-dialog {
+        transform: translateY(0) scale(1);
+    }
+
+    .profile-feedback-header,
+    .profile-feedback-footer {
+        padding: 18px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .profile-feedback-header {
+        border-bottom: 1px solid rgba(121, 140, 115, 0.16);
+        background: linear-gradient(180deg, rgba(79, 127, 69, 0.08), rgba(255, 255, 255, 0.7));
+    }
+
+    .profile-feedback-footer {
+        border-top: 1px solid rgba(121, 140, 115, 0.16);
+        background: #fffef9;
+        justify-content: flex-end;
+    }
+
+    .profile-feedback-title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #27452b;
+    }
+
+    .profile-feedback-body {
+        padding: 24px;
+        color: #2d4331;
+        line-height: 1.7;
+    }
+
+    .profile-feedback-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border: 1px solid rgba(39, 69, 43, 0.14);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.82);
+        color: #27452b;
+        font-size: 1.35rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .profile-feedback-close:hover,
+    .profile-feedback-close:focus {
+        background: #edf4e8;
+        border-color: rgba(39, 69, 43, 0.28);
+        transform: translateY(-1px);
+        outline: none;
+    }
+
+    .profile-feedback-footer .btn {
+        min-width: 104px;
+        border-radius: 999px;
+        font-weight: 700;
+        padding: 10px 20px;
+    }
+
+    .profile-feedback-footer .btn-primary {
+        background: #4f7f45;
+        border-color: #4f7f45;
+    }
+
+    .profile-feedback-footer .btn-primary:hover,
+    .profile-feedback-footer .btn-primary:focus {
+        background: #27452b;
+        border-color: #27452b;
+        box-shadow: 0 0 0 0.2rem rgba(79, 127, 69, 0.14);
+    }
+</style>
+
+<div class="profile-shell">
+    <div class="profile-header">
+        <div>
+            <h2 class="profile-title">My Profile</h2>
+            <p class="profile-subtitle">Update your personal information and submit a member category change request when needed.</p>
+        </div>
+        <span class="status-pill" id="currentRoleBadge">Loading...</span>
+    </div>
+
+    <div id="profileAccessState" class="profile-card d-none">
+        <div class="profile-section">
+            <div class="section-title">
+                <i class="bi bi-shield-lock text-danger"></i>
+                <span>Profile Access</span>
+            </div>
+            <p class="mb-0 text-muted">Member Secretary accounts are administrative-only accounts. Personal member profiles are not available for this role.</p>
+        </div>
+    </div>
+
+    <form id="profileForm" class="profile-card">
+        <input type="hidden" name="id" id="profileUserId">
+        <input type="hidden" name="avatar" id="profileAvatar">
+
+        <div class="profile-section">
+            <div class="section-title">
+                <i class="bi bi-person-vcard text-primary"></i>
+                <span>Basic Details</span>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Name</label>
+                    <input type="text" class="form-control" name="nickName" id="nickName" maxlength="100" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">SRU Number</label>
+                    <input type="text" class="form-control" name="sruNumber" id="sruNumber" maxlength="50" inputmode="text" pattern="[A-Za-z0-9-]+" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" id="email" maxlength="100" inputmode="email" pattern="[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Date of Birth</label>
+                    <input type="date" class="form-control" name="dob" id="dob" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Mobile Number</label>
+                    <input type="text" class="form-control" name="mobileNumber" id="mobileNumber" maxlength="20" inputmode="tel" pattern="[0-9+()\-\s]+" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Telephone</label>
+                    <input type="text" class="form-control" name="telNumber" id="telNumber" maxlength="20" inputmode="tel" pattern="[0-9+()\-\s]+">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Postcode</label>
+                    <input type="text" class="form-control" name="postcode" id="postcode" maxlength="20" inputmode="text" pattern="[A-Za-z0-9\-\s]+" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Address</label>
+                    <input type="text" class="form-control" name="address" id="address" maxlength="255" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <div class="section-title">
+                <i class="bi bi-diagram-3 text-success"></i>
+                <span>Membership Category</span>
+            </div>
+            <p class="section-hint">Change requests here affect your member category only. Members under 18 can apply to become Junior Player. If you move to Player or Junior Player, your system role becomes Member.</p>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label">Target Category</label>
+                    <select class="form-select" name="targetRole" id="roleSelector" required>
+                        <option value="Non-player">Non-player</option>
+                        <option value="Player">Player</option>
+                        <option value="Junior Player">Junior Player</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Current Category</label>
+                    <input type="text" class="form-control" id="currentRoleDisplay" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">System Role</label>
+                    <input type="text" class="form-control text-capitalize" id="currentSystemRoleDisplay" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-section">
+            <div class="section-title">
+                <i class="bi bi-briefcase text-secondary"></i>
+                <span>System Role Request</span>
+            </div>
+            <p class="section-hint">Only Non-player members can request club positions. Player and Junior Player accounts always use the Member system role.</p>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label">Target System Role</label>
+                    <select class="form-select text-capitalize" id="systemRoleSelector">
+                        <option value="member">member</option>
+                        <option value="member secretary">member secretary</option>
+                        <option value="schedule assistant">schedule assistant</option>
+                        <option value="coach">coach</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-text" id="systemRoleLockHint">System role requests are available when your selected member category is Non-player.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="playerSection" class="collapse profile-section">
+            <div class="section-title">
+                <i class="bi bi-shield-plus text-info"></i>
+                <span>Competition & Medical Details</span>
+            </div>
+            <p class="section-hint">Required for Player and Junior Player categories.</p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Position</label>
+                    <select class="form-select" id="position" data-required="true">
+                        <option value="">Select position</option>
+                        <option value="Full back">Full back</option>
+                        <option value="Wing">Wing</option>
+                        <option value="Centre">Centre</option>
+                        <option value="Fly half">Fly half</option>
+                        <option value="Scrum half">Scrum half</option>
+                        <option value="Hooker">Hooker</option>
+                        <option value="Prop">Prop</option>
+                        <option value="2nd row">2nd row</option>
+                        <option value="Back row">Back row</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Medical Conditions</label>
+                    <textarea class="form-control" id="medicalConditions" rows="3" data-required="true"></textarea>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Doctor Name</label>
+                    <input type="text" class="form-control" id="doctorName" data-required="true">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Doctor Telephone</label>
+                    <input type="text" class="form-control" id="doctorTel" maxlength="20" inputmode="tel" pattern="[0-9+()\-\s]+" data-required="true">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Doctor Address</label>
+                    <input type="text" class="form-control" id="doctorAddress" data-required="true">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Next of Kin Name</label>
+                    <input type="text" class="form-control" id="nextOfKinName" data-required="true">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Next of Kin Telephone</label>
+                    <input type="text" class="form-control" id="nextOfKinTel" maxlength="20" inputmode="tel" pattern="[0-9+()\-\s]+" data-required="true">
+                </div>
+            </div>
+        </div>
+
+        <div id="juniorSection" class="collapse profile-section">
+            <div class="section-title">
+                <i class="bi bi-people-fill text-warning"></i>
+                <span>Junior Protection Details</span>
+            </div>
+            <p class="section-hint">Required for Junior Player requests.</p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Guardian 1 Name</label>
+                    <input type="text" class="form-control" id="guardianName1" data-required="true">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Guardian 1 Relationship</label>
+                    <input type="text" class="form-control" id="guardianRelationship1" data-required="true">
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Guardian 1 Address</label>
+                    <input type="text" class="form-control" id="guardianAddress1" data-required="true">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Guardian 1 Telephone</label>
+                    <input type="text" class="form-control" id="guardianTel1" maxlength="20" inputmode="tel" pattern="[0-9+()\-\s]+" data-required="true">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Guardian 2 Name</label>
+                    <input type="text" class="form-control" id="guardianName2" data-required="true">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Guardian 2 Relationship</label>
+                    <input type="text" class="form-control" id="guardianRelationship2" data-required="true">
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Guardian 2 Address</label>
+                    <input type="text" class="form-control" id="guardianAddress2" data-required="true">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Guardian 2 Telephone</label>
+                    <input type="text" class="form-control" id="guardianTel2" maxlength="20" inputmode="tel" pattern="[0-9+()\-\s]+" data-required="true">
+                </div>
+            </div>
+        </div>
+
+        <div id="reasonSection" class="collapse profile-section">
+            <div class="section-title">
+                <i class="bi bi-chat-left-text text-danger"></i>
+                <span>Request Reason</span>
+            </div>
+            <textarea class="form-control" name="reason" id="reason" rows="4" placeholder="Explain why you are requesting this change."></textarea>
+        </div>
+
+        <div class="profile-actions">
+            <button type="submit" class="btn btn-primary profile-btn" id="profileSubmitBtn">
+                <i class="bi bi-save2 me-2"></i>Save Profile
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="profile-feedback-overlay" id="profileFeedbackModal" hidden>
+    <div class="profile-feedback-dialog" role="alertdialog" aria-modal="true" aria-labelledby="profileFeedbackTitle" aria-describedby="profileFeedbackBody" tabindex="-1">
+        <div class="profile-feedback-header">
+            <h5 class="profile-feedback-title" id="profileFeedbackTitle">Profile Notice</h5>
+            <button type="button" class="profile-feedback-close" id="profileFeedbackCloseBtn" aria-label="Close">&times;</button>
+        </div>
+        <div class="profile-feedback-body" id="profileFeedbackBody"></div>
+        <div class="profile-feedback-footer">
+            <button type="button" class="btn btn-primary" id="profileFeedbackOkBtn">OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const API_ROOT = window.API_BASE || 'http://localhost:8000';
+        let currentRole = 'Non-player';
+        let currentSystemRole = 'member';
+        let currentUser = null;
+        let currentPlayerId = null;
+        let pendingCategoryRequest = null;
+        let pendingSystemRoleRequest = null;
+        const EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+        const SRU_REGEX = /^[A-Za-z0-9-]+$/;
+        const PHONE_REGEX = /^(?=.*\d)[0-9+()\-\s]+$/;
+        const POSTCODE_REGEX = /^[A-Za-z0-9\-\s]+$/;
+        const feedbackModalEl = document.getElementById('profileFeedbackModal');
+        const feedbackDialogEl = feedbackModalEl ? feedbackModalEl.querySelector('.profile-feedback-dialog') : null;
+        let previousBodyOverflow = '';
+        let lastFocusedElement = null;
+
+        function authHeaders() {
+            return { Authorization: 'Bearer ' + localStorage.getItem('token') };
+        }
+
+        function lockBodyForFeedback() {
+            previousBodyOverflow = document.body.style.overflow || '';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function unlockBodyForFeedback() {
+            if (previousBodyOverflow) {
+                document.body.style.overflow = previousBodyOverflow;
+            } else {
+                document.body.style.removeProperty('overflow');
+            }
+        }
+
+        function hideFeedbackModal() {
+            if (!feedbackModalEl) {
+                return;
+            }
+            feedbackModalEl.classList.remove('show');
+            feedbackModalEl.setAttribute('hidden', 'hidden');
+            unlockBodyForFeedback();
+            if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                lastFocusedElement.focus();
+            }
+        }
+
+        function showFeedbackModal(title, message) {
+            $('#profileFeedbackTitle').text(title || 'Profile Notice');
+            $('#profileFeedbackBody').text(message || '');
+            if (!feedbackModalEl) {
+                return;
+            }
+            lastFocusedElement = document.activeElement;
+            feedbackModalEl.removeAttribute('hidden');
+            feedbackModalEl.classList.add('show');
+            lockBodyForFeedback();
+            if (feedbackDialogEl) {
+                feedbackDialogEl.focus();
+            }
+        }
+
+        function sanitizeAllowedCharacters(value, allowedPattern, maxLength) {
+            const sanitized = String(value == null ? '' : value).replace(allowedPattern, '');
+            return typeof maxLength === 'number' ? sanitized.slice(0, maxLength) : sanitized;
+        }
+
+        function bindStructuredInputSanitizers() {
+            const bindings = [
+                { selector: '#email', pattern: /[^A-Za-z0-9@._%+-]/g, maxLength: 100 },
+                { selector: '#sruNumber', pattern: /[^A-Za-z0-9-]/g, maxLength: 50 },
+                { selector: '#postcode', pattern: /[^A-Za-z0-9\-\s]/g, maxLength: 20 },
+                { selector: '#mobileNumber, #telNumber, #doctorTel, #nextOfKinTel, #guardianTel1, #guardianTel2', pattern: /[^0-9+()\-\s]/g, maxLength: 20 }
+            ];
+
+            bindings.forEach(function (binding, index) {
+                $(document)
+                    .off('input.profileSanitize' + index, binding.selector)
+                    .on('input.profileSanitize' + index, binding.selector, function () {
+                        this.value = sanitizeAllowedCharacters(this.value, binding.pattern, binding.maxLength);
+                    });
+            });
+        }
+
+        function validateBaseProfileInputs() {
+            const email = $('#email').val().trim();
+            const sruNumber = $('#sruNumber').val().trim();
+            const mobileNumber = $('#mobileNumber').val().trim();
+            const telNumber = $('#telNumber').val().trim();
+            const postcode = $('#postcode').val().trim();
+
+            if (!SRU_REGEX.test(sruNumber)) {
+                return 'SRU number may contain letters, numbers, and hyphens only.';
+            }
+            if (!EMAIL_REGEX.test(email)) {
+                return 'Email must use a valid English-character email format.';
+            }
+            if (!PHONE_REGEX.test(mobileNumber)) {
+                return 'Mobile number may contain digits, spaces, and standard phone symbols only.';
+            }
+            if (telNumber && !PHONE_REGEX.test(telNumber)) {
+                return 'Telephone may contain digits, spaces, and standard phone symbols only.';
+            }
+            if (!POSTCODE_REGEX.test(postcode)) {
+                return 'Postcode may contain letters, numbers, spaces, and hyphens only.';
+            }
+            return null;
+        }
+
+        function validatePlayerPayload(targetRole, payload) {
+            if (!payload) {
+                return null;
+            }
+            const phoneFieldErrors = [
+                { key: 'doctorTel', label: 'Doctor telephone' },
+                { key: 'nextOfKinTel', label: 'Next of kin telephone' },
+                { key: 'guardianTel1', label: 'Guardian 1 telephone' },
+                { key: 'guardianTel2', label: 'Guardian 2 telephone' }
+            ];
+
+            for (let i = 0; i < phoneFieldErrors.length; i += 1) {
+                const field = phoneFieldErrors[i];
+                if (payload[field.key] && !PHONE_REGEX.test(payload[field.key])) {
+                    return field.label + ' may contain digits, spaces, and standard phone symbols only.';
+                }
+            }
+
+            if (normalizeRole(targetRole) === 'Junior Player') {
+                if (payload.guardianTel1 && !PHONE_REGEX.test(payload.guardianTel1)) {
+                    return 'Guardian 1 telephone may contain digits, spaces, and standard phone symbols only.';
+                }
+                if (payload.guardianTel2 && !PHONE_REGEX.test(payload.guardianTel2)) {
+                    return 'Guardian 2 telephone may contain digits, spaces, and standard phone symbols only.';
+                }
+            }
+
+            return null;
+        }
+
+        function normalizeRole(role) {
+            if (!role) {
+                return 'Non-player';
+            }
+            const value = String(role).trim().toLowerCase();
+            if (value === 'player' || value === 'playing (senior)') {
+                return 'Player';
+            }
+            if (value === 'junior player' || value === 'junior-player' || value === 'playing (youth)') {
+                return 'Junior Player';
+            }
+            return 'Non-player';
+        }
+
+        function normalizeSystemRole(roleName) {
+            const value = String(roleName == null ? '' : roleName).trim().toLowerCase();
+            if (!value) {
+                return 'member';
+            }
+            if (value === 'admin' || value === 'membership_secretary' || value === 'member secretary') {
+                return 'member secretary';
+            }
+            if (value === 'schedule assistant' || value === 'schedule_assistant' || value === 'fixture secretary' || value === 'fixture_secretary') {
+                return 'schedule assistant';
+            }
+            if (value === 'coach') {
+                return 'coach';
+            }
+            return 'member';
+        }
+
+        function setSectionState($section, enabled) {
+            const $fields = $section.find(':input');
+            $fields.prop('disabled', !enabled);
+            $section.find('[data-required="true"]').prop('required', enabled);
+            if (enabled) {
+                $section.stop(true, true).slideDown(180);
+            } else {
+                $section.stop(true, true).slideUp(180);
+            }
+        }
+
+        function applyRoleState(targetRole) {
+            const normalized = normalizeRole(targetRole);
+            const showPlayer = normalized === 'Player' || normalized === 'Junior Player';
+            const showJunior = normalized === 'Junior Player';
+            const nonPlayerTarget = normalized === 'Non-player';
+            setSectionState($('#playerSection'), showPlayer);
+            setSectionState($('#juniorSection'), showJunior);
+            updateSystemRoleState(normalized, nonPlayerTarget);
+            updateRequestReasonState(normalized);
+        }
+
+        function updateSystemRoleState(normalizedTargetRole, nonPlayerTarget) {
+            const hasPendingRequest = !!pendingCategoryRequest || !!pendingSystemRoleRequest;
+            const $selector = $('#systemRoleSelector');
+            if (!nonPlayerTarget) {
+                $selector.val('member').prop('disabled', true);
+                $('#systemRoleLockHint').text('Player and Junior Player accounts always use the Member system role.');
+                return;
+            }
+
+            if (hasPendingRequest) {
+                $selector.prop('disabled', true);
+                $('#systemRoleLockHint').text('You already have a pending request. Please wait for review before submitting another one.');
+                return;
+            }
+
+            $selector.prop('disabled', false);
+            if (!$selector.val()) {
+                $selector.val(currentSystemRole);
+            }
+            $('#systemRoleLockHint').text(
+                normalizedTargetRole === currentRole
+                    ? 'You can request Member Secretary, Schedule Assistant, or Coach only while your selected member category is Non-player.'
+                    : 'If this member category request is approved to Non-player, the selected system role request can be reviewed separately.'
+            );
+        }
+
+        function updateRequestReasonState(normalizedTargetRole) {
+            const targetSystemRole = normalizeSystemRole($('#systemRoleSelector').val());
+            const categoryChanged = normalizedTargetRole !== currentRole;
+            const systemRoleChanged = normalizedTargetRole === 'Non-player' && targetSystemRole !== currentSystemRole;
+            const showReason = categoryChanged || systemRoleChanged;
+            setSectionState($('#reasonSection'), showReason);
+            $('#reason').prop('required', showReason);
+            if (!showReason) {
+                $('#reason').val('');
+            }
+        }
+
+        function collectPlayerPayload(targetRole) {
+            const normalized = normalizeRole(targetRole);
+            if (normalized === 'Non-player') {
+                return '';
+            }
+
+            const payload = {
+                position: $('#position').val().trim(),
+                medicalConditions: $('#medicalConditions').val().trim(),
+                doctorName: $('#doctorName').val().trim(),
+                doctorTel: $('#doctorTel').val().trim(),
+                doctorAddress: $('#doctorAddress').val().trim(),
+                nextOfKinName: $('#nextOfKinName').val().trim(),
+                nextOfKinTel: $('#nextOfKinTel').val().trim()
+            };
+
+            if (normalized === 'Junior Player') {
+                payload.guardianName1 = $('#guardianName1').val().trim();
+                payload.guardianRelationship1 = $('#guardianRelationship1').val().trim();
+                payload.guardianAddress1 = $('#guardianAddress1').val().trim();
+                payload.guardianTel1 = $('#guardianTel1').val().trim();
+                payload.guardianName2 = $('#guardianName2').val().trim();
+                payload.guardianRelationship2 = $('#guardianRelationship2').val().trim();
+                payload.guardianAddress2 = $('#guardianAddress2').val().trim();
+                payload.guardianTel2 = $('#guardianTel2').val().trim();
+            }
+
+            return JSON.stringify(payload);
+        }
+
+        function buildPlayerObject(targetRole) {
+            const json = collectPlayerPayload(targetRole);
+            return json ? JSON.parse(json) : null;
+        }
+
+        function calculateAge(dobValue) {
+            if (!dobValue) {
+                return null;
+            }
+            const dob = new Date(dobValue + 'T00:00:00');
+            if (Number.isNaN(dob.getTime())) {
+                return null;
+            }
+            const now = new Date();
+            let age = now.getFullYear() - dob.getFullYear();
+            const monthDiff = now.getMonth() - dob.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < dob.getDate())) {
+                age -= 1;
+            }
+            return age;
+        }
+
+        function getTodayDateString() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function isFutureDob(dobValue) {
+            if (!dobValue) {
+                return false;
+            }
+            return dobValue > getTodayDateString();
+        }
+
+        function updateJuniorPlayerOptionState() {
+            const age = calculateAge($('#dob').val());
+            const canChooseJunior = currentRole === 'Junior Player'
+                || (currentRole === 'Non-player' && age !== null && age < 18);
+            const $juniorOption = $('#roleSelector option[value="Junior Player"]');
+            const selectedRole = normalizeRole($('#roleSelector').val());
+
+            $juniorOption.prop('disabled', !canChooseJunior);
+
+            if (!canChooseJunior && selectedRole === 'Junior Player') {
+                $('#roleSelector').val(currentRole === 'Junior Player' ? 'Junior Player' : currentRole);
+            }
+        }
+
+        function loadPlayerProfileBySru(sruNumber) {
+            return $.ajax({
+                url: API_ROOT + '/public/player/list',
+                type: 'GET'
+            }).then(function (res) {
+                const list = Array.isArray(res.data) ? res.data : [];
+                const matched = list.find(function (item) {
+                    return item.sruNumber === sruNumber;
+                });
+
+                if (!matched) {
+                    currentPlayerId = null;
+                    return null;
+                }
+
+                currentPlayerId = matched.id;
+                return $.ajax({
+                    url: API_ROOT + '/player/' + matched.id,
+                    type: 'GET',
+                    headers: authHeaders()
+                });
+            }).then(function (res) {
+                if (!res || !res.data) {
+                    return;
+                }
+                const player = res.data;
+                $('#position').val(normalizePosition(player.position));
+                $('#medicalConditions').val(player.medicalConditions || '');
+                $('#doctorName').val(player.doctorName || '');
+                $('#doctorTel').val(player.doctorTel || '');
+                $('#doctorAddress').val(player.doctorAddress || '');
+                $('#nextOfKinName').val(player.nextOfKinName || '');
+                $('#nextOfKinTel').val(player.nextOfKinTel || '');
+                $('#guardianName1').val(player.guardianName1 || '');
+                $('#guardianRelationship1').val(player.guardianRelationship1 || '');
+                $('#guardianAddress1').val(player.guardianAddress1 || '');
+                $('#guardianTel1').val(player.guardianTel1 || '');
+                $('#guardianName2').val(player.guardianName2 || '');
+                $('#guardianRelationship2').val(player.guardianRelationship2 || '');
+                $('#guardianAddress2').val(player.guardianAddress2 || '');
+                $('#guardianTel2').val(player.guardianTel2 || '');
+            });
+        }
+
+        function loadRequestStatus() {
+            return $.when(
+                $.ajax({
+                    url: API_ROOT + '/membership-change-request/mine',
+                    type: 'GET',
+                    headers: authHeaders()
+                }),
+                $.ajax({
+                    url: API_ROOT + '/system-role-change-request/mine',
+                    type: 'GET',
+                    headers: authHeaders()
+                })
+            ).then(function (categoryRes, systemRoleRes) {
+                const categoryList = Array.isArray(categoryRes[0].data) ? categoryRes[0].data : [];
+                const systemRoleList = Array.isArray(systemRoleRes[0].data) ? systemRoleRes[0].data : [];
+                pendingCategoryRequest = categoryList.find(function (item) {
+                    return item.status === 'PENDING';
+                }) || null;
+                pendingSystemRoleRequest = systemRoleList.find(function (item) {
+                    return item.status === 'PENDING';
+                }) || null;
+                updatePendingState();
+            }).catch(function () {
+                pendingCategoryRequest = null;
+                pendingSystemRoleRequest = null;
+            });
+        }
+
+        function updatePendingState() {
+            const messages = [];
+            if (pendingCategoryRequest) {
+                messages.push(
+                    'Pending category request: ' + pendingCategoryRequest.currentRole + ' -> ' + pendingCategoryRequest.targetRole
+                );
+            }
+            if (pendingSystemRoleRequest) {
+                messages.push(
+                    'Pending system role request: ' + pendingSystemRoleRequest.currentRoleName + ' -> ' + pendingSystemRoleRequest.targetRoleName
+                );
+            }
+            if (pendingCategoryRequest) {
+                $('#roleSelector').val(normalizeRole(pendingCategoryRequest.targetRole));
+            }
+            if (pendingSystemRoleRequest) {
+                $('#systemRoleSelector').val(normalizeSystemRole(pendingSystemRoleRequest.targetRoleName));
+            }
+            $('#roleSelector').prop('disabled', !!pendingCategoryRequest || !!pendingSystemRoleRequest);
+            if (messages.length) {
+                $('#systemRoleLockHint').text('You already have a pending request. Please wait for review before submitting another one.');
+            }
+            applyRoleState($('#roleSelector').val());
+        }
+
+        function blockMemberSecretaryProfile() {
+            $('#currentRoleBadge').text('System Role: member secretary');
+            $('#profileForm').addClass('d-none');
+            $('#profileAccessState').removeClass('d-none');
+        }
+
+        function loadCurrentProfile() {
+            return $.ajax({
+                url: API_ROOT + '/user/getUserInfo',
+                type: 'GET',
+                headers: authHeaders()
+            }).then(function (res) {
+                const user = res.data || {};
+                currentUser = user;
+                currentRole = normalizeRole(user.role);
+                currentSystemRole = normalizeSystemRole(user.systemRoleName);
+
+                if (currentSystemRole === 'member secretary') {
+                    blockMemberSecretaryProfile();
+                    return null;
+                }
+
+                $('#profileUserId').val(user.id || '');
+                $('#profileAvatar').val(user.avatar || 'images/default-avatar.png');
+                $('#nickName').val(user.nickName || '');
+                $('#sruNumber').val(user.sruNumber || '');
+                $('#email').val(user.email || '');
+                $('#dob').val(user.dob || '');
+                $('#dob').attr('max', getTodayDateString());
+                $('#mobileNumber').val(user.mobileNumber || '');
+                $('#telNumber').val(user.telNumber || '');
+                $('#postcode').val(user.postcode || '');
+                $('#address').val(user.address || '');
+                $('#roleSelector').val(currentRole);
+                $('#currentRoleDisplay').val(currentRole);
+                $('#currentSystemRoleDisplay').val(currentSystemRole);
+                $('#systemRoleSelector').val(currentSystemRole);
+                updateJuniorPlayerOptionState();
+                $('#currentRoleBadge').text('System Role: ' + currentSystemRole + ' | Category: ' + currentRole);
+                applyRoleState($('#roleSelector').val());
+
+                if (currentRole !== 'Non-player') {
+                    return loadPlayerProfileBySru(user.sruNumber);
+                }
+                currentPlayerId = null;
+                return null;
+            }).then(function () {
+                if (currentSystemRole === 'member secretary') {
+                    return null;
+                }
+                return loadRequestStatus();
+            }).catch(function () {
+                showFeedbackModal('Profile Error', 'Unable to load your profile right now.');
+            });
+        }
+
+        function saveBaseProfile() {
+            return $.ajax({
+                url: API_ROOT + '/user/update',
+                type: 'POST',
+                headers: authHeaders(),
+                data: {
+                    id: $('#profileUserId').val(),
+                    sruNumber: $('#sruNumber').val().trim(),
+                    email: $('#email').val().trim(),
+                    nickName: $('#nickName').val().trim(),
+                    dob: $('#dob').val(),
+                    mobileNumber: $('#mobileNumber').val().trim(),
+                    telNumber: $('#telNumber').val().trim(),
+                    postcode: $('#postcode').val().trim(),
+                    address: $('#address').val().trim(),
+                    avatar: $('#profileAvatar').val(),
+                    password: ''
+                }
+            });
+        }
+
+        function normalizePosition(position) {
+            const allowed = ['Full back', 'Wing', 'Centre', 'Fly half', 'Scrum half', 'Hooker', 'Prop', '2nd row', 'Back row'];
+            return allowed.includes(position) ? position : '';
+        }
+
+        function saveCurrentPlayerProfile(targetRole) {
+            const payload = buildPlayerObject(targetRole);
+            if (!payload) {
+                return $.Deferred().resolve({ code: 200 }).promise();
+            }
+
+            payload.id = currentPlayerId;
+
+            return $.ajax({
+                url: API_ROOT + '/player/updateMyProfile',
+                type: 'POST',
+                headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders()),
+                data: JSON.stringify(payload)
+            });
+        }
+
+        function submitCategoryChange(targetRole) {
+            return $.ajax({
+                url: API_ROOT + '/membership-change-request/apply',
+                type: 'POST',
+                headers: authHeaders(),
+                data: {
+                    targetRole: targetRole,
+                    reason: $('#reason').val().trim(),
+                    requestPayload: collectPlayerPayload(targetRole)
+                }
+            });
+        }
+
+        function submitSystemRoleChange(targetSystemRole, memberCategoryContext) {
+            return $.ajax({
+                url: API_ROOT + '/system-role-change-request/apply',
+                type: 'POST',
+                headers: authHeaders(),
+                data: {
+                    targetSystemRole: targetSystemRole,
+                    memberCategoryContext: memberCategoryContext,
+                    reason: $('#reason').val().trim()
+                }
+            });
+        }
+
+        $(document)
+            .off('change.profile', '#roleSelector')
+            .on('change.profile', '#roleSelector', function () {
+                applyRoleState($(this).val());
+            });
+
+        $(document)
+            .off('change.profileDob', '#dob')
+            .on('change.profileDob', '#dob', function () {
+                const value = $(this).val();
+                if (isFutureDob(value)) {
+                    $(this).val(getTodayDateString());
+                    showFeedbackModal('Invalid Date of Birth', 'Date of birth cannot be later than today.');
+                }
+                updateJuniorPlayerOptionState();
+                applyRoleState($('#roleSelector').val());
+            });
+
+        $(document)
+            .off('change.profileSystem', '#systemRoleSelector')
+            .on('change.profileSystem', '#systemRoleSelector', function () {
+                updateRequestReasonState(normalizeRole($('#roleSelector').val()));
+            });
+
+        $(document)
+            .off('submit.profile', '#profileForm')
+            .on('submit.profile', '#profileForm', function (e) {
+                e.preventDefault();
+
+                if (currentSystemRole === 'member secretary') {
+                    showFeedbackModal('Access Restricted', 'Member Secretary accounts do not use the personal profile workflow.');
+                    return;
+                }
+
+                const targetRole = normalizeRole($('#roleSelector').val());
+                const targetSystemRole = normalizeSystemRole($('#systemRoleSelector').val());
+                const roleChanged = targetRole !== currentRole;
+                const systemRoleChanged = targetRole === 'Non-player' && targetSystemRole !== currentSystemRole;
+                const hasAnyPendingRequest = !!pendingCategoryRequest || !!pendingSystemRoleRequest;
+                const $submitBtn = $('#profileSubmitBtn');
+                const age = calculateAge($('#dob').val());
+                const baseProfileError = validateBaseProfileInputs();
+                const playerPayloadError = validatePlayerPayload(targetRole, buildPlayerObject(targetRole));
+
+                if (baseProfileError) {
+                    showFeedbackModal('Invalid Profile Details', baseProfileError);
+                    return;
+                }
+                if (playerPayloadError) {
+                    showFeedbackModal('Invalid Player Details', playerPayloadError);
+                    return;
+                }
+
+                if (isFutureDob($('#dob').val()) || age === null || age < 0) {
+                    showFeedbackModal('Invalid Date of Birth', 'Date of birth cannot be later than today.');
+                    return;
+                }
+
+                if (targetRole === 'Junior Player') {
+                    if (currentRole !== 'Non-player' && currentRole !== 'Junior Player') {
+                        showFeedbackModal('Request Blocked', 'Only members with Non-player category can apply to become a junior player.');
+                        return;
+                    }
+                    if (currentRole === 'Non-player' && (age === null || age >= 18)) {
+                        showFeedbackModal('Age Requirement', 'Only members under 18 years old can apply to become a junior player.');
+                        return;
+                    }
+                }
+                if (currentRole === 'Junior Player' && targetRole === 'Player' && (age === null || age < 18)) {
+                    showFeedbackModal('Age Requirement', 'Junior players must be at least 18 years old before applying to become a player.');
+                    return;
+                }
+                if (hasAnyPendingRequest && (roleChanged || systemRoleChanged)) {
+                    showFeedbackModal('Pending Request', 'You already have a pending request awaiting review. Please wait for that request to be processed before submitting another one.');
+                    return;
+                }
+
+                $submitBtn.prop('disabled', true);
+
+                saveBaseProfile().then(function (res) {
+                    if (res.code !== 200) {
+                        throw new Error(res.msg || 'Unable to save your basic profile.');
+                    }
+
+                    if (roleChanged) {
+                        return submitCategoryChange(targetRole).then(function (applyRes) {
+                            if (applyRes.code !== 200) {
+                                throw new Error(applyRes.msg || 'Unable to submit your category change request.');
+                            }
+                            if (targetRole === 'Non-player' && systemRoleChanged) {
+                                return submitSystemRoleChange(targetSystemRole, targetRole).then(function (systemRoleRes) {
+                                    if (systemRoleRes.code !== 200) {
+                                        throw new Error(systemRoleRes.msg || 'Your category request was submitted, but the system role request failed.');
+                                    }
+                                    showFeedbackModal('Request Submitted', 'Your profile has been updated, and both category and system role requests have been submitted.');
+                                });
+                            }
+                            showFeedbackModal('Request Submitted', 'Your profile has been updated and your category change request has been submitted.');
+                        });
+                    }
+
+                    if (systemRoleChanged) {
+                        return submitSystemRoleChange(targetSystemRole, targetRole).then(function (systemRoleRes) {
+                            if (systemRoleRes.code !== 200) {
+                                throw new Error(systemRoleRes.msg || 'Unable to submit your system role request.');
+                            }
+                            showFeedbackModal('Request Submitted', 'Your profile has been updated and your system role request has been submitted.');
+                        });
+                    }
+
+                    return saveCurrentPlayerProfile(targetRole).then(function (playerRes) {
+                        if (playerRes.code !== 200) {
+                            throw new Error(playerRes.msg || 'Unable to save your player details.');
+                        }
+                        showFeedbackModal('Profile Saved', 'Your profile has been updated successfully.');
+                    });
+                }).then(function () {
+                    return loadCurrentProfile();
+                }).catch(function (error) {
+                    showFeedbackModal('Request Failed', error.message || 'Unable to save your profile right now.');
+                }).always(function () {
+                    $submitBtn.prop('disabled', false);
+                });
+            });
+
+        $('#dob').attr('max', getTodayDateString());
+        bindStructuredInputSanitizers();
+        if (feedbackModalEl) {
+            ['profileFeedbackCloseBtn', 'profileFeedbackOkBtn'].forEach(function (id) {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.addEventListener('click', hideFeedbackModal);
+                }
+            });
+            feedbackModalEl.addEventListener('click', function (event) {
+                if (event.target === feedbackModalEl) {
+                    hideFeedbackModal();
+                }
+            });
+            if (feedbackDialogEl) {
+                feedbackDialogEl.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        hideFeedbackModal();
+                    }
+                });
+            }
+        }
+        loadCurrentProfile();
+    })();
+</script>

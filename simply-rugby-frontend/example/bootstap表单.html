@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="../js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+<!-- form表单一般作为搜索、添加、修改使用，会把需要往后端提交的文本框放在form标签中 -->
+<!--  -->
+<form action="" class="needs-validation" novalidate>
+    <!-- form-floating和label是结合使用的，用于将label内容悬浮与文本框之上 -->
+    <div class="form-group form-floating">
+        <!-- 1标签用于在UserName:前面显示一个icon图标 -->
+        <!-- icon图标就是我们必须引入bootstrap-icons.min.css -->
+        <!-- icon图标可以从getbootstrap.com导航栏中的Icons中查找需要的图标 -->
+        <!-- 找到需要的图标以后，点击这个图标，进入到这个图标页面，右侧位置就是复制图标代码的地方 -->
+        <label for="uname"><i class="bi bi-envelope me-1"></i>Username:</label>
+        <input type="text" class="form-control" id="uname" placeholder="Enter username" name="uname" required>
+        <!-- valid-feedback验证成功显示的信息，首次加载页面，提交出现错误再次输入正确才显示 -->
+        <div class="valid-feedback">验证成功！</div>
+        <!-- invalid-feedback验证失败显示的信息，首次加载页面，提交出现错误才显示 -->
+        <div class="invalid-feedback">请输入用户名！</div>
+    </div>
+    <div class="form-group">
+        <label for="pwd">Password:</label>
+        <input type="password" class="form-control" id="pwd" placeholder="Enter password" name="pswd" required>
+        <div class="valid-feedback">验证成功！</div>
+        <div class="invalid-feedback">请输入密码！</div>
+    </div>
+    <div class="form-group form-check">
+        <label class="form-check-label">
+            <input class="form-check-input" type="checkbox" name="remember" required> 同意协议
+            <div class="valid-feedback">验证成功！</div>
+            <div class="invalid-feedback">同意协议才能提交。</div>
+        </label>
+    </div>
+    <button type="submit" class="btn btn-primary">提交</button>
+</form>
+
+<script>
+    // 如果验证不通过禁止提交表单
+    (function() {
+        'use strict';
+        window.addEventListener('load', function() {
+            // 获取表单验证样式
+            var forms = document.getElementsByClassName('needs-validation');
+            // 循环并禁止提交
+            var validation = Array.prototype.filter.call(forms, function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (form.checkValidity() === false) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                    }
+                    form.classList.add('was-validated');
+                }, false);
+            });
+        }, false);
+    })();
+</script>
+</body>
+</html>

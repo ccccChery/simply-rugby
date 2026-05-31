@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Home</title>
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="js/jquery-3.7.1.min.js"></script>
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.1/chart.js"></script>
+
+    <style>
+        :root {
+            --sr-bg: #f6f4ec;
+            --sr-bg-alt: #eef3e7;
+            --sr-surface: #fffdf8;
+            --sr-surface-soft: #f5f1e8;
+            --sr-line: #dfd7c8;
+            --sr-green: #2e5c3a;
+            --sr-green-deep: #1f422a;
+            --sr-green-soft: #dce8d6;
+            --sr-brown: #6f4a2d;
+            --sr-brown-deep: #4d311d;
+            --sr-orange: #c77b32;
+            --sr-text: #1f241e;
+            --sr-muted: #697068;
+            --sr-danger: #b8534f;
+        }
+        body {
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.84)),
+                repeating-linear-gradient(180deg, #e7efe2 0, #e7efe2 86px, #edf3e8 86px, #edf3e8 172px);
+            color: var(--sr-text);
+            overflow-x: hidden;
+        }
+        .top-navbar {
+            background: rgba(255, 253, 248, 0.92);
+            border-bottom: 1px solid rgba(111, 74, 45, 0.12);
+            padding: 12px 24px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 10px 28px rgba(55, 67, 49, 0.06);
+        }
+        .top-navbar h5 {
+            color: var(--sr-text);
+        }
+        .top-navbar .bi-list,
+        #messageNavIcon {
+            color: var(--sr-green-deep);
+        }
+        .banner-section {
+            padding-top: 28px !important;
+        }
+        .banner-section .carousel {
+            border-radius: 28px !important;
+            border: 1px solid rgba(111, 74, 45, 0.12);
+            box-shadow: 0 28px 60px rgba(56, 66, 49, 0.12);
+        }
+        .banner-section .carousel-inner img {
+            height: 420px;
+            object-fit: cover;
+            filter: saturate(0.95) contrast(1.02);
+        }
+        .banner-section .carousel::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(145deg, rgba(31, 66, 42, 0.3), rgba(31, 66, 42, 0.06) 46%, rgba(199, 123, 50, 0.16)),
+                linear-gradient(90deg, rgba(255,255,255,0.06) 0, rgba(255,255,255,0.06) 2px, transparent 2px, transparent 100%);
+            pointer-events: none;
+        }
+        .section-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 24px;
+            border: 1.5px solid var(--sr-green-deep);
+            border-radius: 999px;
+            font-weight: 700;
+            background-color: rgba(255, 253, 248, 0.95);
+            color: var(--sr-green-deep) !important;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 22px rgba(56, 66, 49, 0.08);
+        }
+        .section-title:hover {
+            background: #f4f8f0;
+        }
+        .game-card, .player-card {
+            border: 1px solid rgba(111, 74, 45, 0.12);
+            border-radius: 24px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            background: rgba(255, 253, 248, 0.98);
+            box-shadow: 0 18px 34px rgba(55, 67, 49, 0.08);
+        }
+        .game-card:hover, .player-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 24px 44px rgba(46, 64, 45, 0.12);
+        }
+        .game-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .game-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 14px;
+            background: linear-gradient(90deg, var(--sr-green-deep), var(--sr-green));
+        }
+        .game-card-title {
+            color: var(--sr-green-deep);
+            font-size: 1.1rem;
+            line-height: 1.35;
+        }
+        .game-meta {
+            color: var(--sr-muted) !important;
+        }
+        .game-meta i {
+            color: var(--sr-brown);
+        }
+        .circle-placeholder {
+            width: 60px;
+            height: 60px;
+            background-color: #eceae2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #9ba398;
+            border: 2px solid #d6d2c6;
+        }
+        .cursor-pointer { cursor: pointer; }
+        #managementShell { display: none; }
+        .section-link { text-decoration:none; color:inherit; }
+        .section-link:hover { color:inherit; }
+        .home-player-col {
+            display: flex;
+            justify-content: center;
+        }
+        .home-player-card {
+            width: 100%;
+            max-width: 320px;
+            min-height: 300px;
+            border: 1px solid rgba(111, 74, 45, 0.12);
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,247,239,0.98));
+            box-shadow: 0 18px 36px rgba(56, 66, 49, 0.08);
+            padding: 16px 16px 18px;
+        }
+        .home-player-avatar {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            border: 2px solid #d7d1c1;
+            background: #f2eee5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9ea59a;
+            font-size: 24px;
+        }
+        .home-player-name {
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--sr-text);
+            margin-bottom: 10px;
+        }
+        .home-player-profile-trigger {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+        }
+        .home-player-profile-trigger:hover {
+            color: inherit;
+            text-decoration: none;
+        }
+        .player-chart-switch {
+            display: flex;
+            width: 100%;
+            margin: 0 auto 12px;
+            border: 1.5px solid #cfa56f;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fffaf2;
+        }
+        .player-chart-btn {
+            flex: 1 1 0;
+            border: none;
+            background: transparent;
+            color: var(--sr-brown);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 7px 0;
+            line-height: 1;
+        }
+        .player-chart-btn + .player-chart-btn {
+            border-left: 1px solid #d5b78f;
+        }
+        .player-chart-btn.active {
+            background: linear-gradient(145deg, var(--sr-green-deep), var(--sr-green));
+            color: #ffffff;
+        }
+        .player-radar-wrap {
+            width: 190px;
+            height: 190px;
+            margin: 6px auto 0;
+            position: relative;
+        }
+        .player-radar-canvas {
+            position: absolute;
+            inset: 18px;
+        }
+        .player-radar-label {
+            position: absolute;
+            font-size: 12px;
+            font-weight: 500;
+            color: #667364;
+            line-height: 1;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .player-radar-label.top {
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .player-radar-label.right {
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%);
+        }
+        .player-radar-label.bottom {
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .player-radar-label.left {
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+        }
+        .player-radar-label.bottom-left {
+            bottom: 8px;
+            left: 12px;
+        }
+        .player-radar-label.bottom-right {
+            bottom: 8px;
+            right: 12px;
+        }
+        .btn-outline-dark {
+            color: var(--sr-green-deep);
+            border-color: var(--sr-green-deep);
+            background: rgba(255, 253, 248, 0.84);
+        }
+        .btn-outline-dark:hover {
+            color: #fff;
+            background: var(--sr-green-deep);
+            border-color: var(--sr-green-deep);
+        }
+        .btn-outline-danger {
+            color: var(--sr-danger);
+            border-color: rgba(184, 83, 79, 0.48);
+            background: rgba(255, 248, 247, 0.84);
+        }
+        .btn-outline-danger:hover {
+            background: var(--sr-danger);
+            border-color: var(--sr-danger);
+            color: #fff;
+        }
+        .btn-primary {
+            background: linear-gradient(145deg, var(--sr-green-deep), var(--sr-green));
+            border: none;
+        }
+        .btn-outline-secondary {
+            color: var(--sr-brown);
+            border-color: rgba(111, 74, 45, 0.24);
+            background: rgba(255, 253, 248, 0.84);
+        }
+        .btn-outline-secondary:hover {
+            background: var(--sr-brown);
+            border-color: var(--sr-brown);
+            color: #fff;
+        }
+        .offcanvas {
+            background: linear-gradient(180deg, rgba(255,253,248,0.98), rgba(249,245,236,0.98));
+        }
+        .offcanvas-header {
+            border-color: rgba(111, 74, 45, 0.12) !important;
+        }
+        .offcanvas-title {
+            color: var(--sr-green-deep);
+        }
+        .menu-group-toggle {
+            border-radius: 16px;
+            transition: background-color 0.22s ease, color 0.22s ease;
+        }
+        .menu-group-toggle:hover {
+            background: rgba(46, 92, 58, 0.06);
+        }
+        .menu-group-toggle.is-open {
+            background: rgba(46, 92, 58, 0.08);
+            color: var(--sr-green-deep) !important;
+        }
+        .menu-chevron {
+            transition: transform 0.24s ease;
+        }
+        .menu-chevron.rotated {
+            transform: rotate(90deg);
+        }
+        #sidebarNavMenu .collapse {
+            transition: height 0.24s ease;
+        }
+        .nav-link.text-dark {
+            color: var(--sr-text) !important;
+        }
+        .nav-link.text-dark:hover {
+            color: var(--sr-green-deep) !important;
+        }
+        #managementShell {
+            padding-top: 18px !important;
+            position: relative;
+        }
+        #managementShell.management-module-mode {
+            min-height: calc(100vh - 96px);
+            background: linear-gradient(180deg, #f7f5ee 0%, #f3f4ed 58%, #eff3ea 100%);
+            overflow-x: hidden;
+        }
+        #managementShell.management-module-mode::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(79, 127, 69, 0.14), transparent 28%),
+                radial-gradient(circle at 88% 14%, rgba(217, 138, 43, 0.08), transparent 24%),
+                radial-gradient(circle at 14% 76%, rgba(79, 127, 69, 0.08), transparent 26%);
+            z-index: 0;
+        }
+        #managementShell .card {
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+            position: relative;
+            z-index: 1;
+        }
+        #managementShell .card-header {
+            background: transparent !important;
+            border: 0;
+            padding: 0 0 26px;
+            align-items: flex-start;
+        }
+        #managementShell.management-module-mode .card-header {
+            display: none !important;
+        }
+        #managementShell .card-body {
+            padding: 0 !important;
+            background: transparent;
+        }
+        #managementShell.management-module-mode .card,
+        #managementShell.management-module-mode .card-body {
+            display: contents;
+        }
+        #managementShell.management-module-mode .management-meta {
+            display: none;
+        }
+        #managementTitle {
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            color: var(--sr-green-deep);
+        }
+        #managementSubtitle {
+            color: var(--sr-muted) !important;
+            font-size: 1rem;
+        }
+        #backToHomeBtn {
+            border-color: rgba(111, 74, 45, 0.18);
+            color: var(--sr-green-deep);
+            background: rgba(255, 253, 248, 0.9);
+            border-radius: 14px;
+            padding: 10px 16px;
+            font-weight: 700;
+        }
+        #backToHomeBtn:hover {
+            background: var(--sr-green-soft);
+            border-color: rgba(46, 92, 58, 0.26);
+            color: var(--sr-green-deep);
+        }
+    </style>
+</head>
+<body>
+
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+    <div class="offcanvas-header border-bottom p-4">
+        <h5 class="offcanvas-title fw-bold" id="sidebarMenuLabel">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <ul class="nav flex-column py-3 px-2" id="sidebarNavMenu"></ul>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="top-navbar d-flex justify-content-between align-items-center sticky-top">
+        <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-list fs-3 cursor-pointer" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"></i>
+            <h5 class="mb-0 fw-bold">Simply Rugby</h5>
+            <button id="homeNavBtn" class="btn btn-outline-dark btn-sm ms-3 px-4 rounded-pill">Home</button>
+        </div>
+
+        <div class="d-flex align-items-center gap-4">
+            <i id="messageNavIcon" class="bi bi-envelope fs-4 cursor-pointer"></i>
+
+            <div id="noLoginArea" class="d-none">
+                <a href="login_bootstrap.html" class="btn btn-primary btn-sm px-4">Login</a>
+                <a href="register_bootstrap.html" class="btn btn-outline-secondary btn-sm px-3">Sign Up</a>
+            </div>
+
+            <div id="loggedInArea" class="d-flex align-items-center gap-3 d-none">
+                <span class="fw-semibold" id="welcomeText">Welcome, Guest</span>
+                <button class="btn btn-outline-danger btn-sm px-4 rounded-pill" id="logoutBtn">Log out</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="managementShell" class="p-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <div class="management-meta">
+                    <h5 class="mb-1 fw-bold" id="managementTitle">Management Workspace</h5>
+                    <small class="text-muted" id="managementSubtitle">Use the left menu to open a management module.</small>
+                </div>
+                <button id="backToHomeBtn" type="button" class="btn btn-outline-secondary btn-sm">Back To Home</button>
+            </div>
+            <div class="card-body p-3" id="managementBody">
+                <div class="text-muted">Choose a management function from the menu.</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="publicHomeContent">
+        <div class="p-4 banner-section">
+            <div id="mainCarousel" class="carousel slide shadow-sm rounded-3 overflow-hidden" data-bs-ride="carousel">
+                <div class="carousel-indicators" id="homeBannerIndicators"></div>
+                <div class="carousel-inner" id="homeBannerInner">
+                    <div class="carousel-item active">
+                        <img src="images/default-avatar.png" class="d-block w-100" alt="Default banner">
+                    </div>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#mainCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#mainCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon"></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="px-4 pb-2 mt-2">
+            <a href="pages/fixture-list.html" class="section-title section-link cursor-pointer">Upcoming Games</a>
+            <div class="row g-4" id="dynamicUpcomingGames">
+                <div class="text-center text-muted"><div class="spinner-border spinner-border-sm"></div> Loading upcoming fixtures...</div>
+            </div>
+        </div>
+
+        <div class="px-4 py-4 mt-2">
+            <a href="player_list.html" class="section-title text-decoration-none text-dark d-inline-block cursor-pointer">
+                Players
+            </a>
+            <div class="row g-4" id="dynamicPlayerContainer">
+                <div class="text-center text-muted"><div class="spinner-border spinner-border-sm"></div> Loading player data...</div>
+            </div>
+        </div>
+
+        <div class="p-4 text-center text-muted">
+            <hr class="mb-4">
+            <p class="mb-0">Simply Rugby Club Introduction - Dedicated to excellence on and off the field.</p>
+            <small>&copy; 2026 Simply Rugby. All rights reserved.</small>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        const API_BASE = 'http://localhost:8000';
+        let roleBtnArray = [];
+        let homePlayerCharts = [];
+
+        function parseJwt(token) {
+            try {
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            return token ? { Authorization: 'Bearer ' + token } : {};
+        }
+
+        function getRoleBtn(funcKey) {
+            const matched = roleBtnArray.find(function(item) {
+                return item.funcKey === funcKey;
+            });
+            if (!matched || !matched.api || !matched.method) {
+                return { api: '', method: '' };
+            }
+            return { api: API_BASE + matched.api, method: matched.method };
+        }
+
+        function setRoleBtnArray(list) {
+            list.forEach(function(element) {
+                if (element.type === 3) {
+                    roleBtnArray.push(element);
+                }
+                if (element.children && element.children.length > 0) {
+                    setRoleBtnArray(element.children);
+                }
+            });
+        }
+
+        window.API_BASE = API_BASE;
+        window.getRoleBtn = getRoleBtn;
+
+        function getMenuIcon(icon) {
+            const iconMap = {
+                user: 'bi-person',
+                users: 'bi-people',
+                people: 'bi-people',
+                setting: 'bi-gear',
+                settings: 'bi-gear',
+                megaphone: 'bi-megaphone',
+                collection: 'bi-collection',
+                bag: 'bi-bag',
+                shield: 'bi-shield-shaded'
+            };
+            if (!icon) {
+                return 'bi-circle';
+            }
+            if (icon.startsWith('bi-')) {
+                return icon;
+            }
+            return iconMap[icon] || ('bi-' + icon);
+        }
+
+        function getMenuDisplayName(menu) {
+            const labelMap = {
+                'user:profile': 'My Profile',
+                'system:user': 'User Management',
+                'system:role': 'Role Management',
+                'system:func': 'Permission Management',
+                'player:main': 'Player',
+                'player:menu': 'Player',
+                'system:team': 'Team',
+                'content:main': 'Public Information Management',
+                'banner:menu': 'Banner Management',
+                'product:menu': 'Home Player Cards'
+            };
+            return labelMap[menu.funcKey] || menu.name || 'Menu';
+        }
+
+        function normalizeParentName(parentName) {
+            if (parentName === 'Content Management') {
+                return 'Public Information Management';
+            }
+            if (parentName === '系统管理') {
+                return '';
+            }
+            return parentName || 'Management';
+        }
+
+        function normalizeSystemRole(roleName) {
+            const value = String(roleName == null ? '' : roleName).trim().toLowerCase();
+            if (value === 'membership secretary' || value === 'member secretary' || value === 'admin') {
+                return 'member secretary';
+            }
+            if (value === 'schedule assistant' || value === 'fixture secretary') {
+                return 'schedule assistant';
+            }
+            if (value === 'coach') {
+                return 'coach';
+            }
+            return 'member';
+        }
+
+        function shouldRenderManagementMenu(menu, currentSystemRole) {
+            const funcKey = menu.funcKey || '';
+            const routePath = (menu.path || '').toLowerCase();
+            const menuName = (menu.name || '').toLowerCase();
+            const displayName = getMenuDisplayName(menu).toLowerCase();
+
+            if ((funcKey === 'user:profile' || routePath.includes('my-profile')) && currentSystemRole === 'member secretary') {
+                return false;
+            }
+            if (funcKey === 'system:team' || routePath.includes('team-list')) {
+                return false;
+            }
+            if (funcKey === 'system:role' || routePath.includes('role-list')) {
+                return false;
+            }
+            if (funcKey === 'system:func' || routePath.includes('funcs-list')) {
+                return false;
+            }
+
+            if (funcKey.startsWith('player:')) {
+                return false;
+            }
+
+            if (routePath === 'player' || routePath === '/player' || routePath.includes('player_list')) {
+                return false;
+            }
+
+            if (menuName.includes('player') || displayName === 'player' || displayName.includes('player manage')) {
+                return false;
+            }
+
+            return true;
+        }
+
+        function closeMenuDrawer() {
+            const sidebarElement = document.getElementById('sidebarMenu');
+            const instance = bootstrap.Offcanvas.getInstance(sidebarElement);
+            if (instance) {
+                instance.hide();
+            }
+        }
+
+        function showPublicHome() {
+            $('#managementShell').removeClass('management-module-mode');
+            $('.management-meta').show();
+            $('#managementShell').hide();
+            $('#publicHomeContent').show();
+            loadHomeOverview();
+            closeMenuDrawer();
+        }
+
+        function openRoute(path, title, parentName) {
+            if (!path) {
+                return;
+            }
+
+            if (path === 'home') {
+                showPublicHome();
+                return;
+            }
+
+            const routeMap = {
+                player: 'player_list.html',
+                user: 'pages/user-list.html'
+            };
+
+            const finalPath = routeMap[path] || path;
+            const standalonePages = [
+                'pages/team-list.html',
+                'pages/fixture-list.html',
+                'pages/fixture-detail.html',
+                'pages/match-performance.html',
+                'pages/messages.html',
+                'pages/training-list.html',
+                'pages/training-detail.html'
+            ];
+            if (!finalPath.endsWith('.html')) {
+                window.location.href = finalPath;
+                return;
+            }
+
+            if (standalonePages.some(function(page) { return finalPath.startsWith(page); })) {
+                window.location.href = finalPath;
+                closeMenuDrawer();
+                return;
+            }
+
+            if (finalPath.startsWith('pages/')) {
+                $('#managementTitle').text(title || 'Management Workspace');
+                $('#managementSubtitle').text(parentName || title || 'Management');
+                $('#publicHomeContent').hide();
+                $('#managementShell').show();
+                $('#managementShell').removeClass('management-module-mode');
+                $('.management-meta').show();
+                $('#managementBody')
+                    .html('<div class="text-center text-muted py-5"><div class="spinner-border spinner-border-sm me-2"></div>Loading module...</div>')
+                    .load(finalPath, function(response, status) {
+                        if (status === 'error') {
+                            $('#managementBody').html('<div class="alert alert-danger mb-0">Unable to load this management module right now.</div>');
+                            $('#managementShell').removeClass('management-module-mode');
+                            $('.management-meta').show();
+                            return;
+                        }
+                        const hasInternalHeader = $('#managementBody').find('.member-title, .manage-title').length > 0;
+                        $('#managementShell').toggleClass('management-module-mode', hasInternalHeader);
+                        $('.management-meta').toggle(!hasInternalHeader);
+                    });
+            } else {
+                window.location.href = finalPath;
+            }
+
+            closeMenuDrawer();
+        }
+
+        function buildPublicMenuHtml(isLoggedIn) {
+            let html = `
+                <li class="nav-item mb-1"><a href="#" class="nav-link text-dark border-bottom app-route-link" data-route="home" data-title="Home"><i class="bi bi-house-door me-2"></i>Home</a></li>
+                <li class="nav-item mb-1"><a href="player_list.html" class="nav-link text-dark border-bottom"><i class="bi bi-person-badge me-2"></i>Player</a></li>
+                <li class="nav-item mb-1"><a href="pages/team-list.html" class="nav-link text-dark border-bottom"><i class="bi bi-shield-shaded me-2"></i>Team</a></li>
+                <li class="nav-item mb-1"><a href="pages/fixture-list.html" class="nav-link text-dark border-bottom"><i class="bi bi-calendar-event me-2"></i>Schedule</a></li>
+            `;
+
+            if (isLoggedIn) {
+                html += `
+                    <li class="nav-item mb-1"><a href="pages/messages.html" class="nav-link text-dark border-bottom"><i class="bi bi-envelope me-2"></i>Messages</a></li>
+                    <li class="nav-item mb-1"><a href="pages/training-list.html" class="nav-link text-dark border-bottom"><i class="bi bi-activity me-2"></i>Training</a></li>
+                `;
+            }
+
+            return html;
+        }
+
+        function buildAuthorizedMenuTree(menuList, currentSystemRole) {
+            let html = '';
+            menuList.forEach(function(menu) {
+                if (!shouldRenderManagementMenu(menu, currentSystemRole)) {
+                    return;
+                }
+
+                if (menu.type === 1) {
+                    const filteredChildren = (menu.children || []).filter(function(child) {
+                        return shouldRenderManagementMenu(child, currentSystemRole);
+                    });
+                    if (menu.funcKey === 'system:main') {
+                        html += buildAuthorizedMenuTree(filteredChildren, currentSystemRole);
+                        return;
+                    }
+                    const childHtml = buildAuthorizedMenuTree(filteredChildren, currentSystemRole);
+                    if (childHtml) {
+                        html += `
+                            <li class="nav-item mb-1">
+                            <a class="nav-link text-dark d-flex justify-content-between align-items-center border-bottom menu-group-toggle" data-bs-toggle="collapse" href="#group_${menu.id}" role="button" aria-expanded="false" aria-controls="group_${menu.id}">
+                                <span><i class="bi ${getMenuIcon(menu.icon)} me-2"></i>${getMenuDisplayName(menu)}</span>
+                                <i class="bi bi-chevron-right small menu-chevron"></i>
+                            </a>
+                            <div class="collapse" id="group_${menu.id}">
+                                <ul class="nav flex-column ms-3">${childHtml}</ul>
+                                </div>
+                            </li>
+                        `;
+                    }
+                    return;
+                }
+
+                if (menu.type === 2) {
+                    html += `
+                        <li class="nav-item mb-1">
+                            <a href="#" class="nav-link text-dark border-bottom app-route-link"
+                               data-route="${menu.path || ''}"
+                               data-title="${getMenuDisplayName(menu)}"
+                               data-parent="${normalizeParentName(menu.parentName || getMenuDisplayName(menu))}">
+                                <i class="bi ${getMenuIcon(menu.icon)} me-2"></i>${getMenuDisplayName(menu)}
+                            </a>
+                        </li>
+                    `;
+                }
+            });
+            return html;
+        }
+
+        function renderMenu(menuList, isLoggedIn, currentSystemRole) {
+            let html = buildPublicMenuHtml(isLoggedIn);
+            if (isLoggedIn && menuList.length > 0) {
+                html += buildAuthorizedMenuTree(menuList, currentSystemRole);
+            }
+            $('#sidebarNavMenu').html(html);
+        }
+
+        const initialParams = new URLSearchParams(window.location.search);
+        const initialRoute = initialParams.get('route');
+        const initialTitle = initialParams.get('title');
+        const initialParent = initialParams.get('parent');
+        let initialRouteHandled = false;
+        let currentSystemRole = 'member';
+
+        function handleInitialRoute() {
+            if (initialRouteHandled || !initialRoute) {
+                return;
+            }
+            initialRouteHandled = true;
+            openRoute(initialRoute, initialTitle || 'Management Workspace', initialParent || '');
+        }
+
+        function loadAuthorizedMenus() {
+            $.ajax({
+                url: API_BASE + '/func/getMenu',
+                type: 'GET',
+                headers: getAuthHeaders(),
+                success: function(res) {
+                    const menuList = Array.isArray(res.data) ? res.data : [];
+                    roleBtnArray = [];
+                    setRoleBtnArray(menuList);
+                    renderMenu(menuList, true, currentSystemRole);
+                    handleInitialRoute();
+                },
+                error: function(xhr) {
+                    if (xhr.status === 401) {
+                        localStorage.removeItem('token');
+                        location.reload();
+                        return;
+                    }
+                    renderMenu([], true, currentSystemRole);
+                }
+            });
+        }
+
+        const token = localStorage.getItem('token');
+        if (token) {
+            const payload = parseJwt(token);
+            if (payload) {
+                $('#noLoginArea').addClass('d-none');
+                $('#loggedInArea').removeClass('d-none');
+                $('#welcomeText').text('Welcome, ' + (payload.nickName || payload.email || 'Member'));
+                $.ajax({
+                    url: API_BASE + '/user/getUserInfo',
+                    type: 'GET',
+                    headers: getAuthHeaders(),
+                    success: function(res) {
+                        currentSystemRole = normalizeSystemRole(res && res.data ? res.data.systemRoleName : '');
+                    },
+                    complete: function() {
+                        loadAuthorizedMenus();
+                    }
+                });
+            } else {
+                localStorage.removeItem('token');
+                $('#noLoginArea').removeClass('d-none');
+                renderMenu([], false, currentSystemRole);
+            }
+        } else {
+            $('#noLoginArea').removeClass('d-none');
+            renderMenu([], false, currentSystemRole);
+        }
+
+        $('#homeNavBtn, #backToHomeBtn').on('click', function() {
+            showPublicHome();
+        });
+
+        $(document).on('click', '.app-route-link', function(e) {
+            const route = $(this).data('route');
+            if (!route) {
+                return;
+            }
+            e.preventDefault();
+            openRoute(route, $(this).data('title'), $(this).data('parent'));
+        });
+
+        $(document).on('shown.bs.collapse hidden.bs.collapse', '#sidebarNavMenu .collapse', function() {
+            const trigger = $('a[href="#' + this.id + '"]');
+            const icon = trigger.find('.menu-chevron');
+            const isOpen = $(this).hasClass('show');
+            icon.toggleClass('rotated', isOpen);
+            trigger.toggleClass('is-open', isOpen);
+        });
+
+        $('#logoutBtn').on('click', function() {
+            localStorage.removeItem('token');
+            location.reload();
+        });
+
+        $('#messageNavIcon').on('click', function() {
+            if (!localStorage.getItem('token')) {
+                window.location.href = 'login_bootstrap.html';
+                return;
+            }
+            window.location.href = 'pages/messages.html';
+        });
+
+        function loadHomeOverview() {
+            $.ajax({
+                url: API_BASE + '/public/home/overview',
+                type: 'GET',
+                success: function(res) {
+                    if (res.code !== 200 || !res.data) {
+                        renderHomeLoadFailure();
+                        return;
+                    }
+                    renderHomeBanners(res.data.banners || []);
+                    renderHomePlayers(res.data.playerCards || []);
+                    renderUpcomingFixtures(res.data.upcomingFixtures || []);
+                },
+                error: function() {
+                    renderHomeLoadFailure();
+                }
+            });
+        }
+
+        function renderHomeLoadFailure() {
+            destroyHomePlayerCharts();
+            $('#dynamicPlayerContainer').html('<div class="text-center text-muted">Unable to load featured players right now.</div>');
+            $('#dynamicUpcomingGames').html('<div class="text-center text-muted">Unable to load upcoming fixtures right now.</div>');
+        }
+
+        function renderHomeBanners(list) {
+            const banners = Array.isArray(list) && list.length ? list : [{
+                name: 'Simply Rugby',
+                imageUrl: 'images/default-avatar.png'
+            }];
+            $('#homeBannerIndicators').html(banners.map(function(banner, index) {
+                return '<button type="button" data-bs-target="#mainCarousel" data-bs-slide-to="' + index + '"' + (index === 0 ? ' class="active" aria-current="true"' : '') + '></button>';
+            }).join(''));
+            $('#homeBannerInner').html(banners.map(function(banner, index) {
+                return '<div class="carousel-item ' + (index === 0 ? 'active' : '') + '"><img src="' + escapeHtml(banner.imageUrl || 'images/default-avatar.png') + '" class="d-block w-100" alt="' + escapeHtml(banner.name || 'Banner') + '"></div>';
+            }).join(''));
+        }
+
+        function renderHomePlayers(list) {
+            const container = $('#dynamicPlayerContainer');
+            const players = Array.isArray(list) ? list.slice(0, 4) : [];
+            container.data('players', players);
+            destroyHomePlayerCharts();
+            if (!players.length) {
+                container.html('<div class="text-center text-muted">No featured players have been configured yet.</div>');
+                return;
+            }
+            container.html(players.map(function(player) {
+                const chartId = 'home-player-chart-' + escapeHtml(player.playerId || '');
+                return '<div class="col-xxl-3 col-xl-4 col-md-6 home-player-col">' +
+                    '<div class="home-player-card">' +
+                    '<a href="player_profile.html?id=' + encodeURIComponent(player.playerId || '') + '" class="home-player-profile-trigger">' +
+                    '<div class="home-player-avatar"><i class="bi bi-person-fill"></i></div>' +
+                    '<div class="home-player-name">' + escapeHtml(player.nickName || '') + '</div>' +
+                    '</a>' +
+                    '<div class="player-chart-switch">' +
+                    '<button type="button" class="player-chart-btn active" data-player-id="' + escapeHtml(player.playerId || '') + '" data-mode="passing">Passing</button>' +
+                    '<button type="button" class="player-chart-btn" data-player-id="' + escapeHtml(player.playerId || '') + '" data-mode="tackling">Tackling</button>' +
+                    '<button type="button" class="player-chart-btn" data-player-id="' + escapeHtml(player.playerId || '') + '" data-mode="kicking">Kicking</button>' +
+                    '</div>' +
+                    '<div class="player-radar-wrap"><div class="player-radar-canvas"><canvas id="' + chartId + '"></canvas></div></div>' +
+                    '</div></div>';
+            }).join(''));
+            players.forEach(function(player) {
+                const chart = document.getElementById('home-player-chart-' + player.playerId);
+                if (!chart) {
+                    return;
+                }
+                renderHomePlayerLabels(player.playerId, ['Standard', 'Spin', 'Pop']);
+                homePlayerCharts.push({
+                    playerId: String(player.playerId || ''),
+                    chart: new Chart(chart.getContext('2d'), {
+                    type: 'radar',
+                    data: {
+                        labels: ['Standard', 'Spin', 'Pop'],
+                        datasets: [{
+                            data: [
+                                Number(player.passingStandard || 0),
+                                Number(player.passingSpin || 0),
+                                Number(player.passingPop || 0)
+                            ],
+                            backgroundColor: 'rgba(46, 92, 58, 0.42)',
+                            borderColor: 'rgb(46, 92, 58)',
+                            borderWidth: 2,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { enabled: false }
+                        },
+                        layout: {
+                            padding: 6
+                        },
+                        scales: {
+                            r: {
+                                min: 0,
+                                max: 5,
+                                ticks: { stepSize: 1 },
+                                pointLabels: { display: false }
+                            }
+                        }
+                    }
+                })});
+            });
+        }
+
+        function destroyHomePlayerCharts() {
+            homePlayerCharts.forEach(function(entry) {
+                if (entry && entry.chart && typeof entry.chart.destroy === 'function') {
+                    entry.chart.destroy();
+                }
+            });
+            homePlayerCharts = [];
+        }
+
+        function renderHomePlayerLabels(playerId, labels) {
+            const wrap = $('#home-player-chart-' + playerId).closest('.player-radar-wrap');
+            if (!wrap.length) {
+                return;
+            }
+            let html = '';
+            if (labels.length === 3) {
+                html =
+                    '<div class="player-radar-label top">' + escapeHtml(labels[0]) + '</div>' +
+                    '<div class="player-radar-label bottom-left">' + escapeHtml(labels[1]) + '</div>' +
+                    '<div class="player-radar-label bottom-right">' + escapeHtml(labels[2]) + '</div>';
+            } else if (labels.length === 4) {
+                html =
+                    '<div class="player-radar-label top">' + escapeHtml(labels[0]) + '</div>' +
+                    '<div class="player-radar-label right">' + escapeHtml(labels[1]) + '</div>' +
+                    '<div class="player-radar-label bottom">' + escapeHtml(labels[2]) + '</div>' +
+                    '<div class="player-radar-label left">' + escapeHtml(labels[3]) + '</div>';
+            }
+            wrap.find('.player-radar-label').remove();
+            wrap.append(html);
+        }
+
+        function getChartDataset(player, mode) {
+            if (mode === 'tackling') {
+                return {
+                    labels: ['Front', 'Rear', 'Side', 'Scrabble'],
+                    values: [
+                        Number(player.tacklingFront || 0),
+                        Number(player.tacklingRear || 0),
+                        Number(player.tacklingSide || 0),
+                        Number(player.tacklingScrabble || 0)
+                    ]
+                };
+            }
+            if (mode === 'kicking') {
+                return {
+                    labels: ['Drop', 'Punt', 'Grubber', 'Goal'],
+                    values: [
+                        Number(player.kickingDrop || 0),
+                        Number(player.kickingPunt || 0),
+                        Number(player.kickingGrubber || 0),
+                        Number(player.kickingGoal || 0)
+                    ]
+                };
+            }
+            return {
+                labels: ['Standard', 'Spin', 'Pop'],
+                values: [
+                    Number(player.passingStandard || 0),
+                    Number(player.passingSpin || 0),
+                    Number(player.passingPop || 0)
+                ]
+            };
+        }
+
+        $(document).on('click', '.player-chart-btn', function() {
+            const $button = $(this);
+            const playerId = String($button.data('playerId') || '');
+            const mode = String($button.data('mode') || 'passing');
+            const overviewPlayers = $('#dynamicPlayerContainer').data('players') || [];
+            const player = overviewPlayers.find(function(item) {
+                return String(item.playerId || '') === playerId;
+            });
+            const chartEntry = homePlayerCharts.find(function(item) {
+                return item.playerId === playerId;
+            });
+            if (!player || !chartEntry || !chartEntry.chart) {
+                return;
+            }
+            const dataset = getChartDataset(player, mode);
+            chartEntry.chart.data.labels = dataset.labels;
+            chartEntry.chart.data.datasets[0].data = dataset.values;
+            renderHomePlayerLabels(playerId, dataset.labels);
+            if (mode === 'tackling') {
+                chartEntry.chart.data.datasets[0].backgroundColor = 'rgba(199, 123, 50, 0.34)';
+                chartEntry.chart.data.datasets[0].borderColor = 'rgb(199, 123, 50)';
+            } else if (mode === 'kicking') {
+                chartEntry.chart.data.datasets[0].backgroundColor = 'rgba(111, 74, 45, 0.34)';
+                chartEntry.chart.data.datasets[0].borderColor = 'rgb(111, 74, 45)';
+            } else {
+                chartEntry.chart.data.datasets[0].backgroundColor = 'rgba(46, 92, 58, 0.42)';
+                chartEntry.chart.data.datasets[0].borderColor = 'rgb(46, 92, 58)';
+            }
+            chartEntry.chart.data.datasets[0].borderWidth = 2;
+            chartEntry.chart.data.datasets[0].pointRadius = 3;
+            chartEntry.chart.data.datasets[0].pointHoverRadius = 3.5;
+            chartEntry.chart.update();
+            $('.player-chart-btn[data-player-id="' + playerId + '"]').removeClass('active');
+            $button.addClass('active');
+        });
+
+        $(document).on('click', '.home-fixture-card-trigger', function() {
+            const fixtureId = $(this).attr('data-fixture-id');
+            if (!fixtureId) {
+                return;
+            }
+            window.location.href = 'pages/fixture-detail.html?id=' + encodeURIComponent(fixtureId);
+        });
+
+        $(document).on('keydown', '.home-fixture-card-trigger', function(event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                $(this).trigger('click');
+            }
+        });
+
+        function renderUpcomingFixtures(list) {
+            const container = $('#dynamicUpcomingGames');
+            const fixtures = Array.isArray(list) ? list : [];
+            if (!fixtures.length) {
+                container.html('<div class="text-center text-muted">No upcoming fixtures are currently scheduled.</div>');
+                return;
+            }
+            container.html(fixtures.map(function(fixture) {
+                const fixtureId = fixture.fixtureId || fixture.id || '';
+                return '<div class="col-md-6 col-xl-3">' +
+                    '<div class="card game-card bg-white p-4 h-100 cursor-pointer home-fixture-card-trigger" data-fixture-id="' + escapeHtml(fixtureId) + '" role="link" tabindex="0">' +
+                    '<h5 class="fw-bold game-card-title mb-2">' + escapeHtml(fixture.teamName || 'Simply Rugby') + ' vs ' + escapeHtml(fixture.opponent || '') + '</h5>' +
+                    '<p class="game-meta mb-1"><i class="bi bi-calendar-event me-2"></i>' + escapeHtml(fixture.matchDate || '') + '</p>' +
+                    '<p class="game-meta mb-1"><i class="bi bi-geo-alt me-2"></i>' + escapeHtml(fixture.venue || '') + '</p>' +
+                    '<p class="game-meta mb-0"><i class="bi bi-flag me-2"></i>' + escapeHtml(fixture.homeAway || '') + '</p>' +
+                    '</div></div>';
+            }).join(''));
+        }
+
+        function escapeHtml(text) {
+            return String(text == null ? '' : text)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
+        loadHomeOverview();
+    });
+</script>
+</body>
+</html>

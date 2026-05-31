@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Schedule</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script src="../js/app-chrome.js"></script>
+    <style>
+        :root{--field:#4f7f45;--field-deep:#27452b;--field-soft:#edf4e8;--brown:#7a5a3a;--orange:#d98a2b;--cream:#fbfaf5;--panel:#fffef9;--line:#d9e3d3;--ink:#183222;--muted:#667765;--shadow:0 16px 40px rgba(24,50,34,.08)}
+        body { background:
+            radial-gradient(circle at top left,rgba(79,127,69,.15),transparent 30%),
+            radial-gradient(circle at bottom right,rgba(217,138,43,.08),transparent 24%),
+            linear-gradient(180deg,#f7f5ee 0%,#f1f4ec 100%);
+            color:var(--ink); }
+        .d-none { display:none !important; }
+        .modal { display:none; background:rgba(24,50,34,.42); }
+        .modal.show { display:block; }
+        .top-navbar { background:rgba(251,250,245,.96); border-bottom:1px solid rgba(79,127,69,.18); box-shadow:0 8px 22px rgba(24,50,34,.06); padding:12px 24px; backdrop-filter:blur(14px); }
+        .top-navbar .btn-outline-dark{border-color:rgba(39,69,43,.24);color:var(--field-deep);background:rgba(255,255,255,.55)}
+        .top-navbar .btn-outline-dark:hover{background:var(--field-soft);border-color:rgba(39,69,43,.4);color:var(--field-deep)}
+        .top-navbar .btn-primary,.btn-primary { background:var(--field); border-color:var(--field); }
+        .top-navbar .btn-primary:hover,.btn-primary:hover,.top-navbar .btn-primary:focus,.btn-primary:focus { background:var(--field-deep); border-color:var(--field-deep); }
+        .btn-outline-secondary{border-color:rgba(39,69,43,.24);color:var(--field-deep)}
+        .btn-outline-secondary:hover,.btn-outline-secondary:focus{background:var(--field-soft);border-color:rgba(39,69,43,.4);color:var(--field-deep)}
+        .page-shell { padding-top:96px; }
+        .fixture-shell { display:flex; flex-direction:column; gap:26px; color:var(--ink); }
+        .fixture-header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+        .fixture-title { margin:0; font-size:2.25rem; font-weight:800; letter-spacing:-.03em; color:var(--field-deep); }
+        .fixture-subtitle { margin:10px 0 0; color:var(--muted); max-width:920px; font-size:1.04rem; }
+        .fixture-section { display:flex; flex-direction:column; gap:16px; }
+        .fixture-section-header { display:flex; justify-content:space-between; align-items:end; gap:12px; flex-wrap:wrap; }
+        .fixture-section-title { margin:0; font-size:1.28rem; font-weight:800; color:var(--field-deep); }
+        .fixture-section-subtitle { margin:6px 0 0; color:var(--muted); }
+        .fixture-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,380px)); justify-content:start; gap:22px; }
+        .fixture-card { background:var(--panel); border:1px solid var(--line); border-radius:26px; box-shadow:var(--shadow); padding:24px; display:flex; flex-direction:column; gap:16px; min-height:300px; }
+        .fixture-card-head,.fixture-card-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+        .fixture-card-title { margin:0; font-size:1.22rem; font-weight:800; line-height:1.3; color:var(--field-deep); }
+        .fixture-card-subtitle { color:var(--muted); margin-top:6px; }
+        .fixture-pill { display:inline-flex; align-items:center; padding:8px 12px; border-radius:999px; font-weight:800; font-size:.85rem; letter-spacing:.04em; }
+        .fixture-pill.scheduled { background:rgba(79,127,69,.12); color:var(--field-deep); }
+        .fixture-pill.completed { background:rgba(121,90,58,.14); color:var(--brown); }
+        .fixture-pill.cancelled { background:#fff1ef; color:#b63a32; }
+        .fixture-meta { display:grid; gap:10px; }
+        .fixture-meta-item { display:flex; align-items:center; gap:10px; color:#425b49; }
+        .fixture-score { border:1px solid rgba(121,140,115,.16); border-radius:20px; background:linear-gradient(180deg,rgba(79,127,69,.06),rgba(255,255,255,.9)); padding:18px; }
+        .fixture-score-label { color:#6f7f6d; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; font-weight:800; }
+        .fixture-score-value { font-size:1.78rem; font-weight:800; margin-top:8px; color:var(--brown); }
+        .fixture-card-actions { margin-top:auto; }
+        .empty-state { padding:42px 24px; border:1px dashed rgba(79,127,69,.3); border-radius:24px; text-align:center; color:var(--muted); background:rgba(255,255,255,.72); }
+        .fixture-card.completed-card .fixture-score { background:linear-gradient(180deg,rgba(121,90,58,.07),rgba(255,255,255,.92)); border-color:rgba(121,90,58,.16); }
+        .fixture-card.cancelled-card { opacity:.9; }
+        .fixture-card.cancelled-card .fixture-score { background:#fff8f5; border-color:#efd8d1; }
+        .modal-content{background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 48px rgba(24,50,34,.14)}
+        .modal-header,.modal-footer{border-color:rgba(121,140,115,.16)}
+        .form-control,.form-select{border-radius:16px;border-color:rgba(121,140,115,.3);background:#fffef9}
+        .form-control:focus,.form-select:focus{border-color:rgba(79,127,69,.55);box-shadow:0 0 0 .2rem rgba(79,127,69,.14)}
+        @media (max-width:1399px) { .fixture-grid { grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); } }
+        @media (max-width:767px) { .fixture-grid { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu">
+    <div class="offcanvas-header border-bottom p-4">
+        <h5 class="offcanvas-title fw-bold">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <ul class="nav flex-column py-3 px-2" id="sidebarNavMenu"></ul>
+    </div>
+</div>
+
+<div class="top-navbar d-flex justify-content-between align-items-center fixed-top">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-list fs-3" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" style="cursor:pointer"></i>
+        <h5 class="mb-0 fw-bold">Simply Rugby</h5>
+        <a href="../index.html" class="btn btn-outline-dark btn-sm ms-3 px-4 rounded-pill">Home</a>
+    </div>
+    <div class="d-flex align-items-center gap-4">
+        <i class="bi bi-envelope fs-4"></i>
+        <div id="noLoginArea" class="d-none">
+            <a href="../login_bootstrap.html" class="btn btn-primary btn-sm px-4">Login</a>
+            <a href="../register_bootstrap.html" class="btn btn-outline-secondary btn-sm px-3">Sign Up</a>
+        </div>
+        <div id="loggedInArea" class="d-flex align-items-center gap-3 d-none">
+            <span class="fw-semibold" id="welcomeText">Welcome, Guest</span>
+            <button class="btn btn-outline-danger btn-sm px-4 rounded-pill" id="logoutBtn">Log out</button>
+        </div>
+    </div>
+</div>
+
+<div class="page-shell">
+    <div class="container py-4">
+        <div class="fixture-shell">
+            <div class="fixture-header">
+                <div>
+                    <h2 class="fixture-title">Schedule</h2>
+                    <p class="fixture-subtitle">Browse upcoming fixtures and completed match records. Schedule assistants create fixtures and maintain official match records, while coaches manage the squad and player performances from the fixture detail flow.</p>
+                </div>
+                <button id="addFixtureBtn" type="button" class="btn btn-primary d-none"><i class="bi bi-plus-lg me-2"></i>Create Fixture</button>
+            </div>
+            <div class="fixture-section">
+                <div class="fixture-section-header">
+                    <div>
+                        <h3 class="fixture-section-title">Upcoming Fixtures</h3>
+                        <p class="fixture-section-subtitle">Matches that are scheduled and ready for planning.</p>
+                    </div>
+                </div>
+                <div id="scheduledFixtureGrid" class="fixture-grid"></div>
+            </div>
+            <div class="fixture-section">
+                <div class="fixture-section-header">
+                    <div>
+                        <h3 class="fixture-section-title">Completed Matches</h3>
+                        <p class="fixture-section-subtitle">Review final scores and open each match for squad and performance details.</p>
+                    </div>
+                </div>
+                <div id="completedFixtureGrid" class="fixture-grid"></div>
+            </div>
+            <div class="fixture-section">
+                <div class="fixture-section-header">
+                    <div>
+                        <h3 class="fixture-section-title">Cancelled Fixtures</h3>
+                        <p class="fixture-section-subtitle">Fixtures that were cancelled and kept only for record and reference.</p>
+                    </div>
+                </div>
+                <div id="cancelledFixtureGrid" class="fixture-grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="fixtureFeedbackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="fixtureFeedbackTitle">Fixture Notice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="fixtureFeedbackBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="fixtureEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="fixtureForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="fixtureFormTitle">Create Fixture</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="fixtureId">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Team</label>
+                            <select id="fixtureTeamId" class="form-select" required></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Opponent</label>
+                            <input type="text" id="fixtureOpponent" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Match Date</label>
+                            <input type="datetime-local" id="fixtureMatchDate" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Venue</label>
+                            <input type="text" id="fixtureVenue" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Home / Away</label>
+                            <select id="fixtureHomeAway" class="form-select">
+                                <option value="HOME">Home</option>
+                                <option value="AWAY">Away</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Fixture</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+AppChrome.init();
+$(function () {
+    const API_ROOT = window.API_BASE || 'http://localhost:8000';
+    const token = localStorage.getItem('token');
+    let currentUser = null;
+    let fixtureTeamOptions = [];
+
+    bindEvents();
+    loadCurrentUserContext().always(function () {
+        if (canEditFixture()) {
+            $('#addFixtureBtn').removeClass('d-none');
+            loadFixtureTeamOptions();
+        }
+        loadFixtures();
+    });
+
+    function getAuthHeaders() {
+        return token ? { Authorization: 'Bearer ' + token } : {};
+    }
+
+    function normalizeSystemRole(roleName) {
+        const value = String(roleName == null ? '' : roleName).trim().toLowerCase();
+        if (value === 'schedule_assistant' || value === 'schedule assistant' || value === 'fixture secretary' || value === 'fixture_secretary') {
+            return 'schedule assistant';
+        }
+        if (value === 'coach') {
+            return 'coach';
+        }
+        if (value === 'membership secretary' || value === 'membership_secretary' || value === 'admin') {
+            return 'membership secretary';
+        }
+        return 'member';
+    }
+
+    function canEditFixture() {
+        return !!(currentUser && normalizeSystemRole(currentUser.systemRoleName) === 'schedule assistant');
+    }
+
+    function showFeedbackModal(title, message) {
+        $('#fixtureFeedbackTitle').text(title || 'Fixture Notice');
+        $('#fixtureFeedbackBody').text(message || '');
+        new bootstrap.Modal($('#fixtureFeedbackModal')[0]).show();
+    }
+
+    function escapeHtml(text) {
+        return String(text == null ? '' : text)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    function appRoot() {
+        const path = window.location.pathname.replace(/\\/g, '/');
+        const pagesIndex = path.toLowerCase().indexOf('/pages/');
+        if (pagesIndex >= 0) {
+            return window.location.origin + path.substring(0, pagesIndex + 1);
+        }
+        return window.location.origin + path.substring(0, path.lastIndexOf('/') + 1);
+    }
+
+    function rootRelative(path) {
+        return appRoot() + path.replace(/^\/+/, '');
+    }
+
+    function openFixtureDetailPage(fixtureId, editMode) {
+        const route = 'pages/fixture-detail.html?fixtureId=' + encodeURIComponent(fixtureId) + (editMode ? '&edit=1' : '');
+        window.location.href = rootRelative(route);
+    }
+
+    function loadCurrentUserContext() {
+        if (!token) {
+            currentUser = null;
+            return $.Deferred().resolve().promise();
+        }
+        return $.ajax({
+            url: API_ROOT + '/user/getUserInfo',
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                currentUser = res.data || null;
+            },
+            error: function () {
+                currentUser = null;
+            }
+        });
+    }
+
+    function bindEvents() {
+        $('#addFixtureBtn').on('click', function () {
+            openFixtureEditModal();
+        });
+
+        $(document).on('click.fixture', '.btn-view-fixture', function () {
+            openFixtureDetailPage($(this).attr('data-id'), false);
+        });
+
+        $(document).on('click.fixture', '.btn-edit-fixture', function () {
+            openFixtureDetailPage($(this).attr('data-id'), true);
+        });
+
+        $('#fixtureForm').on('submit', function (e) {
+            e.preventDefault();
+            saveFixture();
+        });
+    }
+
+    function loadFixtureTeamOptions() {
+        return $.ajax({
+            url: API_ROOT + '/fixture/options/teams',
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                fixtureTeamOptions = Array.isArray(res.data) ? res.data : [];
+            }
+        });
+    }
+
+    function loadFixtures() {
+        const loading = '<div class="empty-state"><div class="spinner-border spinner-border-sm me-2"></div>Loading fixtures...</div>';
+        $('#scheduledFixtureGrid').html(loading);
+        $('#completedFixtureGrid').html(loading);
+        $('#cancelledFixtureGrid').html(loading);
+        $.ajax({
+            url: API_ROOT + (token ? '/fixture/list' : '/fixture/public/list'),
+            type: 'GET',
+            headers: getAuthHeaders(),
+            success: function (res) {
+                renderFixtures(Array.isArray(res.data) ? res.data : []);
+            },
+            error: function () {
+                $('#scheduledFixtureGrid').html('<div class="empty-state">Unable to load fixtures right now.</div>');
+                $('#completedFixtureGrid').html('<div class="empty-state">Unable to load fixtures right now.</div>');
+                $('#cancelledFixtureGrid').html('<div class="empty-state">Unable to load fixtures right now.</div>');
+            }
+        });
+    }
+
+    function renderFixtures(list) {
+        const scheduled = list.filter(function (fixture) { return String(fixture.status || '').toUpperCase() === 'SCHEDULED'; });
+        const completed = list.filter(function (fixture) { return String(fixture.status || '').toUpperCase() === 'COMPLETED'; });
+        const cancelled = list.filter(function (fixture) { return String(fixture.status || '').toUpperCase() === 'CANCELLED'; });
+
+        renderFixtureSection('#scheduledFixtureGrid', scheduled, 'No upcoming fixtures have been scheduled yet.');
+        renderFixtureSection('#completedFixtureGrid', completed, 'No completed matches have been recorded yet.');
+        renderFixtureSection('#cancelledFixtureGrid', cancelled, 'There are no cancelled fixtures to show right now.');
+    }
+
+    function renderFixtureSection(containerSelector, list, emptyMessage) {
+        if (!list.length) {
+            $(containerSelector).html('<div class="empty-state">' + emptyMessage + '</div>');
+            return;
+        }
+        $(containerSelector).html(list.map(function (fixture) {
+            const status = String(fixture.status || '').toUpperCase();
+            const cardStateClass = status === 'COMPLETED'
+                ? 'completed-card'
+                : (status === 'CANCELLED' ? 'cancelled-card' : '');
+            const scoreLabel = status === 'COMPLETED'
+                ? 'Final Score'
+                : (status === 'CANCELLED' ? 'Fixture Status' : 'Kick-off');
+            const scoreValue = status === 'COMPLETED'
+                ? formatScore(fixture)
+                : (status === 'CANCELLED' ? 'Cancelled' : escapeHtml(fixture.matchDate || 'TBC'));
+            const actionLabel = status === 'COMPLETED' ? 'View Match' : 'View Detail';
+            return `<div class="fixture-card ${cardStateClass}">
+                <div class="fixture-card-head">
+                    <div>
+                        <h3 class="fixture-card-title">${escapeHtml(fixture.teamName || '')}</h3>
+                        <div class="fixture-card-subtitle">vs ${escapeHtml(fixture.opponent || '')}</div>
+                    </div>
+                    <span class="fixture-pill ${statusToClass(fixture.status)}">${escapeHtml(formatStatusLabel(fixture.status))}</span>
+                </div>
+                <div class="fixture-meta">
+                    <div class="fixture-meta-item"><i class="bi bi-calendar-event"></i><span>${escapeHtml(fixture.matchDate || '')}</span></div>
+                    <div class="fixture-meta-item"><i class="bi bi-signpost-2"></i><span>${escapeHtml(fixture.venue || '')}</span></div>
+                    <div class="fixture-meta-item"><i class="bi bi-shield"></i><span>${escapeHtml(fixture.teamAgeGroup || '')} | ${escapeHtml(formatHomeAway(fixture.homeAway))}</span></div>
+                </div>
+                <div class="fixture-score">
+                    <div class="fixture-score-label">${scoreLabel}</div>
+                    <div class="fixture-score-value">${scoreValue}</div>
+                </div>
+                <div class="fixture-card-actions">
+                    <button type="button" class="btn btn-outline-secondary btn-view-fixture" data-id="${escapeHtml(fixture.id || '')}">${actionLabel}</button>
+                    ${(fixture.canEditFixture || fixture.canEditMatchRecord) ? `<button type="button" class="btn btn-primary btn-edit-fixture" data-id="${escapeHtml(fixture.id || '')}">${fixture.canEditFixture ? 'Manage Fixture' : 'Manage Match Record'}</button>` : ''}
+                </div>
+            </div>`;
+        }).join(''));
+    }
+
+    function openFixtureEditModal(fixture) {
+        if (!canEditFixture()) {
+            return;
+        }
+        if (!fixtureTeamOptions.length) {
+            loadFixtureTeamOptions().done(function () {
+                openFixtureEditModal(fixture);
+            }).fail(function () {
+                showFeedbackModal('Fixture Error', 'Unable to load available teams right now.');
+            });
+            return;
+        }
+
+        $('#fixtureForm')[0].reset();
+        $('#fixtureId').val(fixture && fixture.id ? fixture.id : '');
+        $('#fixtureOpponent').val(fixture && fixture.opponent ? fixture.opponent : '');
+        $('#fixtureMatchDate').val(fixture && fixture.matchDate ? String(fixture.matchDate).replace(' ', 'T') : '');
+        $('#fixtureVenue').val(fixture && fixture.venue ? fixture.venue : '');
+        $('#fixtureHomeAway').val(fixture && fixture.homeAway ? fixture.homeAway : 'HOME');
+        $('#fixtureFormTitle').text(fixture && fixture.id ? 'Edit Fixture' : 'Create Fixture');
+        $('#fixtureTeamId').html(fixtureTeamOptions.map(function (team) {
+            return `<option value="${escapeHtml(team.id || '')}">${escapeHtml(team.name || '')} (${escapeHtml(team.ageGroup || '')})</option>`;
+        }).join(''));
+        if (fixture && fixture.teamId) {
+            $('#fixtureTeamId').val(String(fixture.teamId));
+        }
+        new bootstrap.Modal($('#fixtureEditModal')[0]).show();
+    }
+
+    function saveFixture() {
+        $.ajax({
+            url: API_ROOT + '/fixture/save',
+            type: 'POST',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, getAuthHeaders()),
+            data: JSON.stringify({
+                id: $('#fixtureId').val() || null,
+                teamId: $('#fixtureTeamId').val() || null,
+                opponent: $('#fixtureOpponent').val().trim(),
+                matchDate: $('#fixtureMatchDate').val() || null,
+                venue: $('#fixtureVenue').val().trim(),
+                homeAway: $('#fixtureHomeAway').val()
+            }),
+            success: function (res) {
+                if (res.code === 200) {
+                    bootstrap.Modal.getInstance($('#fixtureEditModal')[0])?.hide();
+                    loadFixtures();
+                    showFeedbackModal('Fixture Saved', 'Fixture information has been saved successfully.');
+                    return;
+                }
+                showFeedbackModal('Fixture Error', res.msg || 'Unable to save this fixture right now.');
+            },
+            error: function () {
+                showFeedbackModal('Fixture Error', 'Unable to save this fixture right now.');
+            }
+        });
+    }
+
+    function statusToClass(status) {
+        const normalized = String(status || '').toUpperCase();
+        if (normalized === 'COMPLETED') {
+            return 'completed';
+        }
+        if (normalized === 'CANCELLED') {
+            return 'cancelled';
+        }
+        return 'scheduled';
+    }
+
+    function formatStatusLabel(status) {
+        const normalized = String(status || '').toUpperCase();
+        if (normalized === 'COMPLETED') {
+            return 'Completed';
+        }
+        if (normalized === 'CANCELLED') {
+            return 'Cancelled';
+        }
+        return 'Scheduled';
+    }
+
+    function formatHomeAway(value) {
+        return String(value || '').toUpperCase() === 'AWAY' ? 'Away' : 'Home';
+    }
+
+    function formatScore(fixture) {
+        if (String(fixture.status || '').toUpperCase() !== 'COMPLETED') {
+            return 'TBC';
+        }
+        const our = fixture.ourScore == null ? 0 : fixture.ourScore;
+        const opp = fixture.opponentScore == null ? 0 : fixture.opponentScore;
+        return our + ' - ' + opp;
+    }
+});
+</script>
+</body>
+</html>

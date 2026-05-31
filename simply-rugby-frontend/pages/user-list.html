@@ -1,0 +1,957 @@
+<style>
+    :root{--field:#4f7f45;--field-deep:#27452b;--field-soft:#edf4e8;--brown:#7a5a3a;--orange:#d98a2b;--cream:#fbfaf5;--panel:#fffef9;--line:#d9e3d3;--ink:#183222;--muted:#667765;--shadow:0 16px 40px rgba(24,50,34,.08)}
+    .member-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        color: var(--ink);
+    }
+
+    .member-header,
+    .member-toolbar,
+    .member-footer,
+    .approval-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .member-title {
+        margin: 0;
+        font-size: 2.15rem;
+        font-weight: 800;
+        letter-spacing:-.03em;
+        color:var(--field-deep);
+    }
+
+    .member-subtitle {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size:1.02rem;
+    }
+
+    .member-card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+    .member-card.list-surface{
+        background:transparent;
+        border:0;
+        box-shadow:none;
+        border-radius:0;
+        overflow:visible;
+    }
+    .member-card.list-surface .member-toolbar,
+    .member-card.list-surface .table-responsive,
+    .member-card.list-surface .member-footer{
+        background:var(--panel);
+        border-left:1px solid var(--line);
+        border-right:1px solid var(--line);
+        box-shadow:var(--shadow);
+    }
+    .member-card.list-surface .member-toolbar{
+        border-top:1px solid var(--line);
+        border-top-left-radius:26px;
+        border-top-right-radius:26px;
+    }
+    .member-card.list-surface .member-footer{
+        border-bottom:1px solid var(--line);
+        border-bottom-left-radius:26px;
+        border-bottom-right-radius:26px;
+    }
+
+    .member-toolbar {
+        padding: 22px 24px 16px;
+        background:linear-gradient(180deg,rgba(79,127,69,.08),rgba(255,255,255,.64));
+    }
+
+    .member-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid rgba(121,140,115,.24);
+        border-radius: 18px;
+        padding: 0 14px;
+        min-width: 280px;
+        background:#fffef9;
+    }
+
+    .member-search input {
+        border: 0;
+        box-shadow: none;
+        padding: 14px 0;
+        min-width: 220px;
+    }
+
+    .member-search input:focus {
+        box-shadow: none;
+    }
+
+    .member-search button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-weight: 700;
+    }
+
+    .member-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .member-table thead th {
+        padding: 16px 24px;
+        color: #61715e;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: linear-gradient(180deg,rgba(79,127,69,.08),rgba(255,255,255,.7));
+        border-bottom: 1px solid rgba(121,140,115,.16);
+    }
+
+    .member-table tbody td {
+        padding: 18px 24px;
+        border-bottom: 1px solid rgba(121,140,115,.12);
+        vertical-align: middle;
+    }
+
+    .member-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .member-person {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .member-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid rgba(121,140,115,.16);
+        background: linear-gradient(180deg,rgba(79,127,69,.08),rgba(255,255,255,.82));
+    }
+
+    .member-name {
+        font-weight: 800;
+        color:var(--field-deep);
+    }
+
+    .member-email {
+        color: #73836f;
+        font-size: 0.95rem;
+    }
+
+    .member-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(79,127,69,.12);
+        color: var(--field-deep);
+        font-weight: 800;
+        font-size: 0.9rem;
+    }
+
+    .member-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .member-status.active {
+        background: rgba(79,127,69,.12);
+        color: var(--field-deep);
+    }
+
+    .member-status.frozen {
+        background: #fff1f2;
+        color: #c62828;
+    }
+
+    .member-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .member-action {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        min-width:82px;
+        border: 1px solid rgba(121,140,115,.22);
+        background: #fffef9;
+        font-weight: 800;
+        padding: 9px 12px;
+        border-radius: 12px;
+        color: var(--brown);
+        line-height:1.1;
+    }
+
+    .member-action:hover {
+        background: rgba(122,90,58,.08);
+        border-color: rgba(122,90,58,.26);
+    }
+
+    .member-action.freeze-danger {
+        color: #bf3d3d;
+        background: rgba(191,61,61,.08);
+        border-color: rgba(191,61,61,.22);
+    }
+
+    .member-action.freeze-danger:hover {
+        background: rgba(191,61,61,.14);
+        border-color: rgba(191,61,61,.3);
+    }
+
+    .member-action.unfreeze {
+        color: var(--field-deep);
+        background: rgba(79,127,69,.1);
+        border-color: rgba(79,127,69,.28);
+    }
+
+    .member-action.unfreeze:hover {
+        background: rgba(79,127,69,.16);
+        border-color: rgba(79,127,69,.38);
+    }
+
+    .member-footer {
+        padding: 18px 24px 22px;
+        border-top: 1px solid rgba(121,140,115,.14);
+    }
+
+    .approval-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 22px 24px;
+        border-bottom: 1px solid rgba(121,140,115,.14);
+        background:linear-gradient(180deg,rgba(79,127,69,.08),rgba(255,255,255,.64));
+    }
+
+    .approval-item {
+        padding: 20px 24px;
+        border-left: 4px solid var(--orange);
+        border-bottom: 1px solid rgba(121,140,115,.12);
+    }
+
+    .approval-item:last-child {
+        border-bottom: 0;
+    }
+
+    .approval-name {
+        font-weight: 700;
+    }
+
+    .approval-meta {
+        color: var(--muted);
+    }
+
+    .approval-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .approval-btn {
+        border-radius: 14px;
+        padding: 10px 16px;
+        font-weight: 800;
+        border: 1px solid transparent;
+    }
+
+    .approve {
+        background: var(--field);
+        color: #fff;
+    }
+
+    .reject {
+        background: #fffef9;
+        color: var(--field-deep);
+        border-color: rgba(121,140,115,.24);
+    }
+    .reject:hover{background:rgba(122,90,58,.08);border-color:rgba(122,90,58,.26)}
+
+    .empty-state {
+        padding: 28px 24px;
+        color: var(--muted);
+        text-align: center;
+    }
+    .modal-content{background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 48px rgba(24,50,34,.14)}
+    .modal-header,.modal-footer{border-color:rgba(121,140,115,.16)}
+    .modal-title{font-weight:800;color:var(--field-deep)}
+    .form-control,.form-select{border-radius:16px;border-color:rgba(121,140,115,.3);background:#fffef9}
+    .form-control:focus,.form-select:focus{border-color:rgba(79,127,69,.55);box-shadow:0 0 0 .2rem rgba(79,127,69,.14)}
+    .btn-primary{background:var(--field);border-color:var(--field)}
+    .btn-primary:hover,.btn-primary:focus{background:var(--field-deep);border-color:var(--field-deep)}
+    .btn-secondary,.btn-outline-secondary{background:#fffef9;color:var(--field-deep);border-color:rgba(121,140,115,.24)}
+    .btn-secondary:hover,.btn-secondary:focus,.btn-outline-secondary:hover,.btn-outline-secondary:focus{background:var(--field-soft);color:var(--field-deep);border-color:rgba(39,69,43,.4)}
+    .member-detail-shell{display:flex;flex-direction:column;gap:18px}
+    .member-detail-hero{display:flex;align-items:center;gap:18px;padding:18px;border:1px solid rgba(121,140,115,.16);border-radius:22px;background:linear-gradient(180deg,rgba(79,127,69,.08),rgba(255,255,255,.92))}
+    .member-detail-avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;border:1px solid rgba(121,140,115,.16);background:linear-gradient(180deg,rgba(79,127,69,.08),rgba(255,255,255,.82));box-shadow:0 10px 22px rgba(24,50,34,.08)}
+    .member-detail-name{margin:0;font-size:1.5rem;font-weight:800;color:var(--field-deep)}
+    .member-detail-meta{margin-top:6px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+    .member-detail-pill{display:inline-flex;align-items:center;padding:7px 11px;border-radius:999px;background:rgba(79,127,69,.12);color:var(--field-deep);font-weight:800;font-size:.88rem}
+    .member-detail-section{border:1px solid rgba(121,140,115,.16);border-radius:22px;background:#fffef9;overflow:hidden}
+    .member-detail-section-head{padding:16px 18px;border-bottom:1px solid rgba(121,140,115,.12);background:linear-gradient(180deg,rgba(79,127,69,.06),rgba(255,255,255,.88))}
+    .member-detail-section-title{margin:0;font-size:1rem;font-weight:800;color:var(--field-deep)}
+    .member-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:18px}
+    .member-detail-item{padding:14px 16px;border:1px solid rgba(121,140,115,.14);border-radius:18px;background:linear-gradient(180deg,rgba(79,127,69,.03),rgba(255,255,255,.96))}
+    .member-detail-label{display:block;margin-bottom:6px;color:#6f7f6d;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+    .member-detail-value{display:block;color:var(--ink);font-weight:600;word-break:break-word}
+    @media (max-width:767px){
+        .member-detail-hero{flex-direction:column;align-items:flex-start}
+        .member-detail-grid{grid-template-columns:1fr}
+    }
+
+    @media (max-width: 900px) {
+        .member-table thead {
+            display: none;
+        }
+
+        .member-table tbody,
+        .member-table tr,
+        .member-table td {
+            display: block;
+            width: 100%;
+        }
+
+        .member-table tbody td {
+            padding: 12px 20px;
+        }
+
+        .member-table tbody tr {
+            border-bottom: 1px solid rgba(121,140,115,.12);
+        }
+
+        .member-actions {
+            justify-content: flex-start;
+        }
+    }
+</style>
+
+<div class="member-shell">
+    <div class="member-header">
+        <div>
+            <h2 class="member-title">Member Management</h2>
+            <p class="member-subtitle">Manage member records and review category change requests.</p>
+        </div>
+    </div>
+
+    <div class="member-card list-surface">
+        <div class="member-toolbar">
+            <div class="member-search">
+                <i class="bi bi-search text-muted"></i>
+                <input id="userKeywordInput" type="text" class="form-control" placeholder="Search members by name, email or SRU">
+                <button id="userSearchBtn" type="button">Search</button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="member-table" id="userTable">
+                <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>SRU</th>
+                    <th>Category</th>
+                    <th>System Role</th>
+                    <th>Mobile</th>
+                    <th>Postcode</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="member-footer">
+            <small class="text-muted" id="userPageInfo">Page 1</small>
+            <div class="btn-group btn-group-sm">
+                <button type="button" class="btn btn-outline-secondary" id="userPrevPageBtn">Previous</button>
+                <button type="button" class="btn btn-outline-secondary" id="userNextPageBtn">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="member-card d-none" id="approvalSection">
+        <div class="approval-head">
+            <div class="fw-bold fs-5">
+                <i class="bi bi-hourglass-split text-warning me-2"></i>Pending Category Changes
+            </div>
+            <div class="text-muted fw-bold" id="approvalCount">0 pending</div>
+        </div>
+        <div id="approvalList"></div>
+    </div>
+
+    <div class="member-card d-none" id="systemRoleApprovalSection">
+        <div class="approval-head">
+            <div class="fw-bold fs-5">
+                <i class="bi bi-briefcase text-secondary me-2"></i>Pending System Role Changes
+            </div>
+            <div class="text-muted fw-bold" id="systemRoleApprovalCount">0 pending</div>
+        </div>
+        <div id="systemRoleApprovalList"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="userViewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Member Detail</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="member-detail-shell">
+                    <div class="member-detail-hero">
+                        <img id="viewAvatar" src="images/default-avatar.png" class="member-detail-avatar" alt="avatar">
+                        <div>
+                            <h3 class="member-detail-name" id="viewNickName"></h3>
+                            <div class="member-detail-meta">
+                                <span class="member-detail-pill" id="viewRole"></span>
+                                <span class="member-detail-pill" id="viewSystemRoleName"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="member-detail-section">
+                        <div class="member-detail-section-head">
+                            <h6 class="member-detail-section-title">Core Member Information</h6>
+                        </div>
+                        <div class="member-detail-grid">
+                            <div class="member-detail-item"><span class="member-detail-label">Email</span><span class="member-detail-value" id="viewEmail"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">SRU Number</span><span class="member-detail-value" id="viewSruNumber"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Mobile</span><span class="member-detail-value" id="viewMobileNumber"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Telephone</span><span class="member-detail-value" id="viewTelNumber"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Date of Birth</span><span class="member-detail-value" id="viewDob"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Postcode</span><span class="member-detail-value" id="viewPostcode"></span></div>
+                            <div class="member-detail-item" style="grid-column:1 / -1;"><span class="member-detail-label">Address</span><span class="member-detail-value" id="viewAddress"></span></div>
+                        </div>
+                    </div>
+
+                    <div class="member-detail-section d-none" id="viewPlayerFields">
+                        <div class="member-detail-section-head">
+                            <h6 class="member-detail-section-title">Extended Member Information</h6>
+                        </div>
+                        <div class="member-detail-grid">
+                            <div class="member-detail-item"><span class="member-detail-label">Position</span><span class="member-detail-value" id="viewPosition"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Medical Conditions</span><span class="member-detail-value" id="viewMedicalConditions"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Doctor Name</span><span class="member-detail-value" id="viewDoctorName"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Doctor Tel</span><span class="member-detail-value" id="viewDoctorTel"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Doctor Address</span><span class="member-detail-value" id="viewDoctorAddress"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Next of Kin</span><span class="member-detail-value" id="viewNextOfKinName"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Next of Kin Tel</span><span class="member-detail-value" id="viewNextOfKinTel"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Guardian 1</span><span class="member-detail-value" id="viewGuardianName1"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Guardian 1 Relationship</span><span class="member-detail-value" id="viewGuardianRelationship1"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Guardian 1 Address</span><span class="member-detail-value" id="viewGuardianAddress1"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Guardian 1 Tel</span><span class="member-detail-value" id="viewGuardianTel1"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Guardian 2</span><span class="member-detail-value" id="viewGuardianName2"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Guardian 2 Relationship</span><span class="member-detail-value" id="viewGuardianRelationship2"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Guardian 2 Address</span><span class="member-detail-value" id="viewGuardianAddress2"></span></div>
+                            <div class="member-detail-item"><span class="member-detail-label">Guardian 2 Tel</span><span class="member-detail-value" id="viewGuardianTel2"></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="userFreezeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="freezeModalTitle">Freeze Account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <span id="freezeModalMessage">Freeze account for <strong id="freezeUserName"></strong>?</span>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmFreezeUserBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="approvalDecisionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="approvalDecisionTitle">Review Category Change</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3 text-muted" id="approvalDecisionSummary"></div>
+                <label class="form-label" for="approvalDecisionNote">Review note</label>
+                <textarea class="form-control" id="approvalDecisionNote" rows="4" placeholder="Optional note for this decision"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmApprovalDecisionBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="userFeedbackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="userFeedbackTitle">Member Notice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="userFeedbackBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function () {
+        const API_ROOT = window.API_BASE || 'http://localhost:8000';
+        const pageSize = 10;
+        let currentPage = 1;
+        let totalPages = 1;
+        let currentUserId = null;
+        let isAdminUser = false;
+        const userRecordMap = {};
+
+        init();
+
+        function init() {
+            loadCurrentUserContext().always(function () {
+                $('#approvalSection').toggleClass('d-none', !isAdminUser);
+                $('#systemRoleApprovalSection').toggleClass('d-none', !isAdminUser);
+                loadUserPage();
+                if (isAdminUser) {
+                    loadPendingRequests();
+                    loadPendingSystemRoleRequests();
+                }
+            });
+        }
+
+        function authHeaders() {
+            return { Authorization: 'Bearer ' + localStorage.getItem('token') };
+        }
+
+        function loadCurrentUserContext() {
+            return $.ajax({
+                url: API_ROOT + '/user/getUserInfo',
+                type: 'GET',
+                headers: authHeaders(),
+                success: function (res) {
+                    const user = res.data || {};
+                    currentUserId = user.id || null;
+                    isAdminUser = !!user.admin;
+                },
+                error: function () {
+                    currentUserId = null;
+                    isAdminUser = false;
+                }
+            });
+        }
+
+        function canUse(funcKey) {
+            if (typeof getRoleBtn !== 'function') {
+                return true;
+            }
+            return !!getRoleBtn(funcKey).api;
+        }
+
+        function escapeHtml(text) {
+            return String(text == null ? '' : text)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
+        function showFeedbackModal(title, message) {
+            $('#userFeedbackTitle').text(title || 'Member Notice');
+            $('#userFeedbackBody').text(message || '');
+            new bootstrap.Modal($('#userFeedbackModal')[0]).show();
+        }
+
+        function loadUserPage(page) {
+            currentPage = page || currentPage;
+            if (!canUse('user:view')) {
+                $('#userTable tbody').html('<tr><td colspan="8" class="text-center text-muted py-4">No permission to view members.</td></tr>');
+                $('#userPageInfo').text('No access');
+                return;
+            }
+
+            $.ajax({
+                url: API_ROOT + '/user/page',
+                type: 'GET',
+                headers: authHeaders(),
+                data: {
+                    pageNum: currentPage,
+                    pageSize: pageSize,
+                    keyWord: $('#userKeywordInput').val().trim()
+                },
+                success: function (res) {
+                    const pageData = res.data || {};
+                    totalPages = pageData.pages || 1;
+                    renderTable(Array.isArray(pageData.records) ? pageData.records : []);
+                    $('#userPageInfo').text('Page ' + (pageData.current || currentPage) + ' / ' + totalPages + ' | Total ' + (pageData.total || 0));
+                    $('#userPrevPageBtn').prop('disabled', (pageData.current || 1) <= 1);
+                    $('#userNextPageBtn').prop('disabled', (pageData.current || 1) >= totalPages);
+                },
+                error: function () {
+                    $('#userTable tbody').html('<tr><td colspan="8" class="text-center text-muted py-4">Unable to load members right now.</td></tr>');
+                }
+            });
+        }
+
+        function renderTable(list) {
+            const $tbody = $('#userTable tbody');
+            Object.keys(userRecordMap).forEach(function (key) {
+                delete userRecordMap[key];
+            });
+
+            if (!list.length) {
+                $tbody.html('<tr><td colspan="8" class="text-center text-muted py-4">No members found.</td></tr>');
+                return;
+            }
+
+            const rows = list.map(function (user) {
+                userRecordMap[String(user.id)] = user;
+                return `
+                    <tr data-id="${escapeHtml(user.id || '')}">
+                        <td>
+                            <div class="member-person">
+                                <img src="${escapeHtml(user.avatar || 'images/default-avatar.png')}" class="member-avatar" alt="avatar">
+                                <div>
+                                    <div class="member-name">${escapeHtml(user.nickName || '')}</div>
+                                    <div class="member-email">${escapeHtml(user.email || '')}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${escapeHtml(user.sruNumber || '')}</td>
+                        <td><span class="member-badge">${escapeHtml(user.role || 'Non-player')}</span></td>
+                        <td><span class="text-capitalize">${escapeHtml(user.systemRoleName || 'member')}</span></td>
+                        <td>${escapeHtml(user.mobileNumber || '')}</td>
+                        <td>${escapeHtml(user.postcode || '')}</td>
+                        <td><span class="member-status ${(user.status || 'ACTIVE') === 'FROZEN' ? 'frozen' : 'active'}">${escapeHtml((user.status || 'ACTIVE') === 'FROZEN' ? 'Frozen' : 'Active')}</span></td>
+                        <td>
+                            <div class="member-actions">
+                                <button type="button" class="member-action btn-view">View</button>
+                                ${isAdminUser ? `<button type="button" class="member-action ${(user.status || 'ACTIVE') === 'FROZEN' ? 'unfreeze' : 'freeze-danger'} btn-freeze">${(user.status || 'ACTIVE') === 'FROZEN' ? 'Unfreeze' : 'Freeze'}</button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            $tbody.html(rows);
+        }
+
+        function openViewModal(user) {
+            $('#viewAvatar').attr('src', user.avatar || 'images/default-avatar.png');
+            $('#viewNickName').text(user.nickName || '');
+            $('#viewEmail').text(user.email || '');
+            $('#viewSruNumber').text(user.sruNumber || '');
+            $('#viewRole').text(user.role || '');
+            $('#viewSystemRoleName').text(user.systemRoleName || 'member');
+            $('#viewMobileNumber').text(user.mobileNumber || '');
+            $('#viewTelNumber').text(user.telNumber || '');
+            $('#viewDob').text(user.dob || '');
+            $('#viewPostcode').text(user.postcode || '');
+            $('#viewAddress').text(user.address || '');
+            const hasExtendedInfo = !!(
+                user.position || user.medicalConditions || user.doctorName || user.doctorTel ||
+                user.doctorAddress || user.nextOfKinName || user.nextOfKinTel || user.guardianName1 ||
+                user.guardianRelationship1 || user.guardianAddress1 || user.guardianTel1 || user.guardianName2 ||
+                user.guardianRelationship2 || user.guardianAddress2 || user.guardianTel2
+            );
+            $('#viewPosition').text(user.position || '-');
+            $('#viewMedicalConditions').text(user.medicalConditions || '-');
+            $('#viewDoctorName').text(user.doctorName || '-');
+            $('#viewDoctorTel').text(user.doctorTel || '-');
+            $('#viewDoctorAddress').text(user.doctorAddress || '-');
+            $('#viewNextOfKinName').text(user.nextOfKinName || '-');
+            $('#viewNextOfKinTel').text(user.nextOfKinTel || '-');
+            $('#viewGuardianName1').text(user.guardianName1 || '-');
+            $('#viewGuardianRelationship1').text(user.guardianRelationship1 || '-');
+            $('#viewGuardianAddress1').text(user.guardianAddress1 || '-');
+            $('#viewGuardianTel1').text(user.guardianTel1 || '-');
+            $('#viewGuardianName2').text(user.guardianName2 || '-');
+            $('#viewGuardianRelationship2').text(user.guardianRelationship2 || '-');
+            $('#viewGuardianAddress2').text(user.guardianAddress2 || '-');
+            $('#viewGuardianTel2').text(user.guardianTel2 || '-');
+            $('#viewPlayerFields').toggleClass('d-none', !hasExtendedInfo);
+            new bootstrap.Modal($('#userViewModal')[0]).show();
+        }
+
+        function openFreezeModal(user) {
+            const isFrozen = (user.status || 'ACTIVE') === 'FROZEN';
+            $('#freezeModalTitle').text(isFrozen ? 'Unfreeze Account' : 'Freeze Account');
+            $('#freezeUserName').text(user.nickName || '');
+            $('#freezeModalMessage').html(
+                (isFrozen ? 'Unfreeze account for ' : 'Freeze account for ') +
+                '<strong>' + escapeHtml(user.nickName || '') + '</strong>?'
+            );
+            $('#confirmFreezeUserBtn')
+                .text(isFrozen ? 'Unfreeze' : 'Freeze')
+                .toggleClass('btn-danger', !isFrozen)
+                .toggleClass('btn-success', isFrozen);
+            $('#userFreezeModal')
+                .data('targetId', String(user.id || ''))
+                .data('action', isFrozen ? 'unfreeze' : 'freeze');
+            new bootstrap.Modal($('#userFreezeModal')[0]).show();
+        }
+
+        function loadPendingRequests() {
+            $.ajax({
+                url: API_ROOT + '/membership-change-request/pending',
+                type: 'GET',
+                headers: authHeaders(),
+                success: function (res) {
+                    renderPendingRequests(Array.isArray(res.data) ? res.data : []);
+                },
+                error: function () {
+                    $('#approvalList').html('<div class="empty-state">Unable to load pending category changes right now.</div>');
+                }
+            });
+        }
+
+        function loadPendingSystemRoleRequests() {
+            $.ajax({
+                url: API_ROOT + '/system-role-change-request/pending',
+                type: 'GET',
+                headers: authHeaders(),
+                success: function (res) {
+                    renderPendingSystemRoleRequests(Array.isArray(res.data) ? res.data : []);
+                },
+                error: function () {
+                    $('#systemRoleApprovalList').html('<div class="empty-state">Unable to load pending system role changes right now.</div>');
+                }
+            });
+        }
+
+        function renderPendingRequests(list) {
+            $('#approvalCount').text(list.length + ' pending');
+            if (!list.length) {
+                $('#approvalList').html('<div class="empty-state">There are no pending member category change requests.</div>');
+                return;
+            }
+
+            const rows = list.map(function (request) {
+                const requestedAt = request.requestedAt ? new Date(request.requestedAt).toLocaleDateString() : '';
+                return `
+                    <div class="approval-item" data-id="${escapeHtml(request.id || '')}">
+                        <div>
+                            <div class="approval-name">${escapeHtml(request.nickName || '')}</div>
+                            <div class="approval-meta">${escapeHtml(request.currentRole || '')} &rarr; ${escapeHtml(request.targetRole || '')}${requestedAt ? ' | ' + escapeHtml(requestedAt) : ''}</div>
+                            ${request.reason ? '<div class="approval-meta mt-1">Reason: ' + escapeHtml(request.reason) + '</div>' : ''}
+                        </div>
+                        <div class="approval-actions">
+                            <button type="button" class="approval-btn approve btn-approve-request"><i class="bi bi-check-lg me-1"></i>Approve</button>
+                            <button type="button" class="approval-btn reject btn-reject-request"><i class="bi bi-x-lg me-1"></i>Reject</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            $('#approvalList').html(rows);
+        }
+
+        function renderPendingSystemRoleRequests(list) {
+            $('#systemRoleApprovalCount').text(list.length + ' pending');
+            if (!list.length) {
+                $('#systemRoleApprovalList').html('<div class="empty-state">There are no pending system role change requests.</div>');
+                return;
+            }
+
+            const rows = list.map(function (request) {
+                const requestedAt = request.requestedAt ? new Date(request.requestedAt).toLocaleDateString() : '';
+                return `
+                    <div class="approval-item" data-id="${escapeHtml(request.id || '')}" data-request-type="system-role">
+                        <div>
+                            <div class="approval-name">${escapeHtml(request.nickName || '')}</div>
+                            <div class="approval-meta">${escapeHtml(request.currentRoleName || 'member')} &rarr; ${escapeHtml(request.targetRoleName || 'member')}${requestedAt ? ' | ' + escapeHtml(requestedAt) : ''}</div>
+                            <div class="approval-meta mt-1">Member category context: ${escapeHtml(request.memberCategoryContext || 'Non-player')}</div>
+                            ${request.reason ? '<div class="approval-meta mt-1">Reason: ' + escapeHtml(request.reason) + '</div>' : ''}
+                        </div>
+                        <div class="approval-actions">
+                            <button type="button" class="approval-btn approve btn-approve-request"><i class="bi bi-check-lg me-1"></i>Approve</button>
+                            <button type="button" class="approval-btn reject btn-reject-request"><i class="bi bi-x-lg me-1"></i>Reject</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            $('#systemRoleApprovalList').html(rows);
+        }
+
+        function openDecisionModal(requestId, action, requestType) {
+            const $item = $(requestType === 'system-role'
+                ? '.approval-item[data-id="' + requestId + '"][data-request-type="system-role"]'
+                : '.approval-item[data-id="' + requestId + '"]:not([data-request-type])');
+            const memberName = $item.find('.approval-name').text().trim();
+            const summary = $item.find('.approval-meta').first().text().trim();
+            $('#approvalDecisionTitle').text(action === 'approve'
+                ? (requestType === 'system-role' ? 'Approve System Role Change' : 'Approve Category Change')
+                : (requestType === 'system-role' ? 'Reject System Role Change' : 'Reject Category Change'));
+            $('#approvalDecisionSummary').text(memberName + (summary ? ' | ' + summary : ''));
+            $('#approvalDecisionNote').val('');
+            $('#confirmApprovalDecisionBtn')
+                .data('requestId', requestId)
+                .data('action', action)
+                .data('requestType', requestType)
+                .toggleClass('btn-primary', action === 'approve')
+                .toggleClass('btn-danger', action === 'reject')
+                .text(action === 'approve' ? 'Approve Request' : 'Reject Request');
+            new bootstrap.Modal($('#approvalDecisionModal')[0]).show();
+        }
+
+        function handleDecision(requestId, action, reviewNote, requestType) {
+            $.ajax({
+                url: API_ROOT + (requestType === 'system-role' ? '/system-role-change-request/' : '/membership-change-request/') + action,
+                type: 'POST',
+                headers: authHeaders(),
+                data: { id: requestId, reviewNote: reviewNote },
+                success: function (res) {
+                    if (res.code === 200) {
+                        bootstrap.Modal.getInstance($('#approvalDecisionModal')[0])?.hide();
+                        loadPendingRequests();
+                        loadPendingSystemRoleRequests();
+                        loadUserPage(currentPage);
+                        showFeedbackModal('Request Processed', 'The request has been processed successfully.');
+                    } else {
+                        showFeedbackModal('Request Error', res.msg || 'Unable to process this request.');
+                    }
+                },
+                error: function () {
+                    showFeedbackModal('Request Error', 'Unable to process this request right now.');
+                }
+            });
+        }
+
+        $('#userSearchBtn').on('click', function () {
+            loadUserPage(1);
+        });
+
+        $('#userKeywordInput').on('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                loadUserPage(1);
+            }
+        });
+
+        $('#userPrevPageBtn').on('click', function () {
+            if (currentPage > 1) {
+                loadUserPage(currentPage - 1);
+            }
+        });
+
+        $('#userNextPageBtn').on('click', function () {
+            if (currentPage < totalPages) {
+                loadUserPage(currentPage + 1);
+            }
+        });
+
+        $('#userTable').on('click', '.btn-view, .btn-freeze', function () {
+            const userId = $(this).closest('tr').attr('data-id');
+            const user = userRecordMap[userId];
+
+            if (!user) {
+                return;
+            }
+
+            if ($(this).hasClass('btn-view')) {
+                $.ajax({
+                    url: API_ROOT + '/user/detail',
+                    type: 'GET',
+                    headers: authHeaders(),
+                    data: { id: userId },
+                    success: function (res) {
+                        if (res.code === 200 && res.data) {
+                            openViewModal(res.data);
+                        } else {
+                            showFeedbackModal('Member Error', res.msg || 'Unable to load member detail.');
+                        }
+                    },
+                    error: function () {
+                        showFeedbackModal('Member Error', 'Unable to load member detail right now.');
+                    }
+                });
+                return;
+            }
+
+            openFreezeModal(user);
+        });
+
+        $('#approvalList, #systemRoleApprovalList').on('click', '.btn-approve-request', function () {
+            const $item = $(this).closest('.approval-item');
+            openDecisionModal($item.attr('data-id'), 'approve', $item.attr('data-request-type') || 'category');
+        });
+
+        $('#approvalList, #systemRoleApprovalList').on('click', '.btn-reject-request', function () {
+            const $item = $(this).closest('.approval-item');
+            openDecisionModal($item.attr('data-id'), 'reject', $item.attr('data-request-type') || 'category');
+        });
+
+        $('#confirmApprovalDecisionBtn').on('click', function () {
+            const requestId = $(this).data('requestId');
+            const action = $(this).data('action');
+            const requestType = $(this).data('requestType') || 'category';
+            if (!requestId || !action) {
+                return;
+            }
+            handleDecision(requestId, action, $('#approvalDecisionNote').val().trim(), requestType);
+        });
+
+        $('#confirmFreezeUserBtn').on('click', function () {
+            const targetId = $('#userFreezeModal').data('targetId');
+            const action = $('#userFreezeModal').data('action');
+            if (!targetId || !action) {
+                return;
+            }
+            $.ajax({
+                url: API_ROOT + '/user/' + action,
+                type: 'POST',
+                headers: authHeaders(),
+                data: { id: targetId },
+                success: function (res) {
+                    if (res.code === 200) {
+                        loadUserPage(currentPage);
+                        if (isAdminUser) {
+                            loadPendingRequests();
+                            loadPendingSystemRoleRequests();
+                        }
+                        $('#userFreezeModal').removeData('targetId').removeData('action');
+                        bootstrap.Modal.getInstance($('#userFreezeModal')[0])?.hide();
+                        showFeedbackModal('Account Updated', 'The account status has been updated successfully.');
+                    } else {
+                        showFeedbackModal('Account Error', res.msg || ('Unable to ' + action + ' this account.'));
+                    }
+                },
+                error: function () {
+                    showFeedbackModal('Account Error', 'Unable to update this account right now.');
+                }
+            });
+        });
+    });
+</script>

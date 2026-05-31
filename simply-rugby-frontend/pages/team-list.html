@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simply Rugby - Team Management</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="../js/bootstrap.bundle.min.js"></script>
+    <script src="../js/app-chrome.js"></script>
+    <style>
+        :root{--field:#4f7f45;--field-deep:#27452b;--field-soft:#edf4e8;--brown:#7a5a3a;--orange:#d98a2b;--cream:#fbfaf5;--panel:#fffef9;--line:#d9e3d3;--ink:#183222;--muted:#667765;--shadow:0 16px 40px rgba(24,50,34,.08)}
+        body {
+            position: relative;
+            min-height: 100vh;
+            background: linear-gradient(180deg,#f7f5ee 0%,#f3f4ed 58%,#eff3ea 100%);
+            color:var(--ink);
+            overflow-x: hidden;
+        }
+        body::before{
+            content:"";
+            position:fixed;
+            inset:0;
+            pointer-events:none;
+            background:
+                radial-gradient(circle at 10% 10%,rgba(79,127,69,.14),transparent 28%),
+                radial-gradient(circle at 88% 14%,rgba(217,138,43,.08),transparent 24%),
+                radial-gradient(circle at 14% 78%,rgba(79,127,69,.08),transparent 26%);
+            z-index:0;
+        }
+        body > *{
+            position:relative;
+            z-index:1;
+        }
+        .d-none { display:none !important; }
+        .modal { display:none; background:rgba(24,50,34,.42); }
+        .modal.show { display:block; }
+        .top-navbar { background:rgba(251,250,245,.96); border-bottom:1px solid rgba(79,127,69,.18); box-shadow:0 8px 22px rgba(24,50,34,.06); padding:12px 24px; backdrop-filter:blur(14px); }
+        .top-navbar .btn-outline-dark{border-color:rgba(39,69,43,.24);color:var(--field-deep);background:rgba(255,255,255,.55)}
+        .top-navbar .btn-outline-dark:hover{background:var(--field-soft);border-color:rgba(39,69,43,.4);color:var(--field-deep)}
+        .top-navbar .btn-primary,.btn-primary { background:var(--field); border-color:var(--field); }
+        .top-navbar .btn-primary:hover,.btn-primary:hover,.top-navbar .btn-primary:focus,.btn-primary:focus { background:var(--field-deep); border-color:var(--field-deep); }
+        .btn-outline-secondary{border-color:rgba(39,69,43,.24);color:var(--field-deep)}
+        .btn-outline-secondary:hover,.btn-outline-secondary:focus{background:var(--field-soft);border-color:rgba(39,69,43,.4);color:var(--field-deep)}
+        .page-shell { padding-top:96px; }
+        .team-shell { display:flex; flex-direction:column; gap:26px; color:var(--ink); }
+        .team-header { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+        .team-title { margin:0; font-size:2.25rem; font-weight:800; letter-spacing:-.03em; color:var(--field-deep); }
+        .team-subtitle { margin:10px 0 0; color:var(--muted); max-width:900px; font-size:1.04rem; }
+        .team-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 380px)); justify-content:start; align-items:stretch; gap:22px; }
+        .team-card { background:var(--panel); border:1px solid var(--line); border-radius:26px; box-shadow:var(--shadow); padding:24px; display:flex; flex-direction:column; gap:16px; min-height:320px; }
+        .team-card-head, .team-card-actions, .option-row { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+        .team-card-title { margin:0; font-size:1.24rem; font-weight:800; line-height:1.3; color:var(--field-deep); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .team-card-subtitle { color:var(--muted); margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .team-pill { display:inline-flex; align-items:center; padding:8px 12px; border-radius:999px; background:rgba(79,127,69,.12); color:var(--field-deep); font-weight:800; font-size:.85rem; letter-spacing:.04em; }
+        .team-stat-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+        .team-stat { border:1px solid rgba(121,140,115,.16); border-radius:18px; padding:14px; background:linear-gradient(180deg,rgba(79,127,69,.06),rgba(255,255,255,.88)); }
+        .team-stat-label { color:#6f7f6d; font-size:.85rem; letter-spacing:.08em; text-transform:uppercase; font-weight:700; }
+        .team-stat-value { font-size:1.2rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .team-stat-wide { grid-column:1 / -1; }
+        .team-description { color:#5b6d5a; min-height:48px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .team-card-actions { margin-top:auto; align-items:stretch; }
+        .team-card-actions .btn { white-space:nowrap; }
+        .option-list { border:1px solid rgba(121,140,115,.18); border-radius:20px; padding:10px 0; max-height:280px; overflow-y:auto; background:linear-gradient(180deg,rgba(79,127,69,.05),rgba(255,255,255,.8)); }
+        .option-row { padding:12px 16px; border-bottom:1px solid #edf2f7; }
+        .option-row:last-child { border-bottom:0; }
+        .option-meta { color:#73836f; font-size:.9rem; }
+        .empty-state { padding:42px 24px; border:1px dashed rgba(79,127,69,.3); border-radius:24px; text-align:center; color:var(--muted); background:rgba(255,255,255,.72); }
+        #teamFeedbackModal { z-index:20000; }
+        #teamFeedbackModal + .modal-backdrop, .modal-backdrop.team-feedback-backdrop { z-index:19990; }
+        .modal-content{background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 48px rgba(24,50,34,.14)}
+        .modal-header,.modal-footer{border-color:rgba(121,140,115,.16)}
+        .form-control,.form-select{border-radius:16px;border-color:rgba(121,140,115,.3);background:#fffef9}
+        .form-control:focus,.form-select:focus{border-color:rgba(79,127,69,.55);box-shadow:0 0 0 .2rem rgba(79,127,69,.14)}
+        .table thead th{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#61715e;background:linear-gradient(180deg,rgba(79,127,69,.08),rgba(255,255,255,.7))}
+        @media (max-width: 1399px) { .team-grid { grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); } }
+        @media (max-width: 767px) { .team-grid { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu">
+    <div class="offcanvas-header border-bottom p-4">
+        <h5 class="offcanvas-title fw-bold">Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+        <ul class="nav flex-column py-3 px-2" id="sidebarNavMenu"></ul>
+    </div>
+</div>
+
+<div class="top-navbar d-flex justify-content-between align-items-center fixed-top">
+    <div class="d-flex align-items-center gap-3">
+        <i class="bi bi-list fs-3" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" style="cursor:pointer"></i>
+        <h5 class="mb-0 fw-bold">Simply Rugby</h5>
+        <a href="../index.html" class="btn btn-outline-dark btn-sm ms-3 px-4 rounded-pill">Home</a>
+    </div>
+    <div class="d-flex align-items-center gap-4">
+        <i class="bi bi-envelope fs-4"></i>
+        <div id="noLoginArea" class="d-none">
+            <a href="../login_bootstrap.html" class="btn btn-primary btn-sm px-4">Login</a>
+            <a href="../register_bootstrap.html" class="btn btn-outline-secondary btn-sm px-3">Sign Up</a>
+        </div>
+        <div id="loggedInArea" class="d-flex align-items-center gap-3 d-none">
+            <span class="fw-semibold" id="welcomeText">Welcome, Guest</span>
+            <button class="btn btn-outline-danger btn-sm px-4 rounded-pill" id="logoutBtn">Log out</button>
+        </div>
+    </div>
+</div>
+
+<div class="page-shell">
+    <div class="container py-4">
+        <div class="team-shell">
+            <div class="team-header">
+                <div>
+                    <h2 class="team-title">Team Management</h2>
+                    <p class="team-subtitle">Configure team squads, assign players, and build coaching groups with one head coach and at least three coaches.</p>
+                </div>
+                <button id="addTeamBtn" type="button" class="btn btn-primary d-none">
+                    <i class="bi bi-plus-lg me-2"></i>Create Team
+                </button>
+            </div>
+
+            <div id="teamGrid" class="team-grid"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="teamFeedbackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="teamFeedbackTitle">Team Notice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="teamFeedbackBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="teamDeleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Team</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="teamDeleteBody">Delete this team?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteTeamBtn">Delete Team</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="teamViewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Team Detail</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                                    <div>
+                                        <h4 class="fw-bold mb-1" id="viewTeamName"></h4>
+                                        <div class="text-muted" id="viewTeamSection"></div>
+                                        <div class="text-muted" id="viewTeamAgeGroup"></div>
+                                    </div>
+                                    <span class="team-pill" id="viewTeamStatus"></span>
+                                </div>
+                                <p class="mb-0 text-muted" id="viewTeamDescription"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">Coaching Group</h6>
+                                <div id="viewCoachList" class="list-group list-group-flush"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">Assigned Players</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead>
+                                        <tr><th>Player</th><th>Member Category</th><th>Position</th></tr>
+                                        </thead>
+                                        <tbody id="viewPlayerList"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="teamEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <form id="teamForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="teamFormTitle">Create Team</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="teamId">
+                    <div class="row g-4">
+                        <div class="col-lg-5">
+                            <div class="mb-3">
+                                <label class="form-label">Team Name</label>
+                                <input type="text" class="form-control" id="teamName" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Section</label>
+                                <select id="teamSection" class="form-select" required></select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Age Group / Category</label>
+                                <input type="text" class="form-control" id="teamAgeGroup" placeholder="e.g. U18, Development Squad, Mixed" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Status</label>
+                                <select id="teamStatus" class="form-select">
+                                    <option value="ACTIVE">Active</option>
+                                    <option value="INACTIVE">Inactive</option>
+                                </select>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label">Description</label>
+                                <textarea id="teamDescription" class="form-control" rows="5" placeholder="Short summary of this team and its purpose."></textarea>
+                            </div>
+                        </div>
+                        <div class="col-lg-7">
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label mb-0">Coaching Group</label>
+                                    <small class="text-muted">Select at least 3 coaches and mark exactly 1 as Head Coach.</small>
+                                </div>
+                                <div id="coachOptionList" class="option-list"></div>
+                            </div>
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label mb-0">Team Players</label>
+                                    <small class="text-muted">Only active Player and Junior Player members can be assigned.</small>
+                                </div>
+                                <div id="playerOptionList" class="option-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Team</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    AppChrome.init();
+    $(function () {
+        const API_ROOT = window.API_BASE || 'http://localhost:8000';
+        const token = localStorage.getItem('token');
+        let currentUser = null;
+        let canCreateTeam = false;
+        let coachOptions = [];
+        let sectionOptions = [];
+        let playerOptions = [];
+        let playerOptionsTeamId = '__unloaded__';
+        let currentTeamCards = [];
+        let currentEditingTeam = null;
+        let deleteTeamId = null;
+
+        bindEvents();
+        loadCurrentUserContext().always(function () {
+            if (canCreateTeam) {
+                $('#addTeamBtn').removeClass('d-none');
+                loadCoachOptions();
+            }
+            if (token) {
+                loadSectionOptions();
+            }
+            loadTeams();
+        });
+
+        function getAuthHeaders() {
+            return token ? { Authorization: 'Bearer ' + token } : {};
+        }
+
+        function showFeedbackModal(title, message) {
+            $('#teamFeedbackTitle').text(title || 'Team Notice');
+            $('#teamFeedbackBody').text(message || '');
+            const modal = new bootstrap.Modal($('#teamFeedbackModal')[0]);
+            modal.show();
+            setTimeout(function () {
+                $('.modal-backdrop').last().addClass('team-feedback-backdrop');
+            }, 0);
+        }
+
+        function loadCurrentUserContext() {
+            if (!token) {
+                currentUser = null;
+                canCreateTeam = false;
+                return $.Deferred().resolve().promise();
+            }
+            return $.ajax({
+                url: API_ROOT + '/user/getUserInfo',
+                type: 'GET',
+                headers: getAuthHeaders(),
+                success: function (res) {
+                    currentUser = res.data || null;
+                    canCreateTeam = !!(currentUser && currentUser.admin);
+                },
+                error: function () {
+                    currentUser = null;
+                    canCreateTeam = false;
+                }
+            });
+        }
+
+        function escapeHtml(text) {
+            return String(text == null ? '' : text)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
+        function bindEvents() {
+            $('#addTeamBtn').on('click', function () {
+                openEditModal(null);
+            });
+
+            $(document).on('change.team', '.coach-selector', function () {
+                const userId = String($(this).data('userId'));
+                const radio = $('.head-coach-radio[data-user-id="' + userId + '"]');
+                if ($(this).is(':checked')) {
+                    radio.prop('disabled', false);
+                    if ($('.head-coach-radio:checked').length === 0) {
+                        radio.prop('checked', true);
+                    }
+                } else {
+                    radio.prop('checked', false).prop('disabled', true);
+                }
+            });
+
+            $(document).on('click.team', '.btn-view-team', function () {
+                loadTeamDetail($(this).attr('data-id'), false);
+            });
+
+            $(document).on('click.team', '.btn-edit-team', function () {
+                loadTeamDetail($(this).attr('data-id'), true);
+            });
+
+            $(document).on('click.team', '.btn-delete-team', function () {
+                deleteTeamId = $(this).attr('data-id');
+                const team = currentTeamCards.find(function (item) { return String(item.id) === String(deleteTeamId); });
+                $('#teamDeleteBody').text('Delete team "' + (team ? team.name : 'this team') + '"?');
+                new bootstrap.Modal($('#teamDeleteModal')[0]).show();
+            });
+
+            $('#confirmDeleteTeamBtn').on('click', function () {
+                if (!deleteTeamId) {
+                    return;
+                }
+                $.ajax({
+                    url: API_ROOT + '/team/delete',
+                    type: 'POST',
+                    headers: getAuthHeaders(),
+                    data: { id: deleteTeamId },
+                    success: function (res) {
+                        if (res.code === 200) {
+                            bootstrap.Modal.getInstance($('#teamDeleteModal')[0])?.hide();
+                            loadTeams();
+                            showFeedbackModal('Team Deleted', 'Team deleted successfully.');
+                            deleteTeamId = null;
+                            return;
+                        }
+                        showFeedbackModal('Team Error', res.msg || 'Unable to delete this team right now.');
+                    },
+                    error: function () {
+                        showFeedbackModal('Team Error', 'Unable to delete this team right now.');
+                    }
+                });
+            });
+
+            $('#teamForm').on('submit', function (e) {
+                e.preventDefault();
+                saveTeam();
+            });
+
+            $('#teamSection').on('change', function () {
+                const selectedPlayerIds = new Set($('.player-selector:checked').map(function () {
+                    return String($(this).val());
+                }).get());
+                renderPlayerOptions(selectedPlayerIds);
+            });
+        }
+
+        function loadCoachOptions(teamId) {
+            return $.ajax({
+                url: API_ROOT + '/team/options/coaches' + (teamId ? ('?teamId=' + encodeURIComponent(teamId)) : ''),
+                type: 'GET',
+                headers: getAuthHeaders(),
+                success: function (res) {
+                    coachOptions = Array.isArray(res.data) ? res.data : [];
+                }
+            });
+        }
+
+        function loadSectionOptions() {
+            return $.ajax({
+                url: API_ROOT + '/team/options/sections',
+                type: 'GET',
+                headers: getAuthHeaders(),
+                success: function (res) {
+                    sectionOptions = Array.isArray(res.data) ? res.data : [];
+                }
+            });
+        }
+
+        function loadPlayerOptions(teamId) {
+            return $.ajax({
+                url: API_ROOT + '/team/options/players' + (teamId ? ('?teamId=' + encodeURIComponent(teamId)) : ''),
+                type: 'GET',
+                headers: getAuthHeaders(),
+                success: function (res) {
+                    playerOptions = Array.isArray(res.data) ? res.data : [];
+                    playerOptionsTeamId = teamId ? String(teamId) : '';
+                }
+            });
+        }
+
+        function loadTeams() {
+            $('#teamGrid').html('<div class="empty-state"><div class="spinner-border spinner-border-sm me-2"></div>Loading teams...</div>');
+            $.ajax({
+                url: API_ROOT + (token ? '/team/list' : '/team/public/list'),
+                type: 'GET',
+                headers: getAuthHeaders(),
+                success: function (res) {
+                    currentTeamCards = Array.isArray(res.data) ? res.data : [];
+                    renderTeams(currentTeamCards);
+                },
+                error: function () {
+                    $('#teamGrid').html('<div class="empty-state">Unable to load teams right now.</div>');
+                }
+            });
+        }
+
+        function renderTeams(list) {
+            if (!list.length) {
+                $('#teamGrid').html('<div class="empty-state">No teams have been created yet.</div>');
+                return;
+            }
+
+            const html = list.map(function (team) {
+                return `
+                    <div class="team-card">
+                        <div class="team-card-head">
+                            <div>
+                                <h3 class="team-card-title">${escapeHtml(team.name || '')}</h3>
+                                <div class="team-card-subtitle">${escapeHtml(team.sectionName || 'Unassigned Section')} | ${escapeHtml(team.ageGroup || '')}</div>
+                            </div>
+                            <span class="team-pill">${escapeHtml((team.status || 'ACTIVE') === 'INACTIVE' ? 'Inactive' : 'Active')}</span>
+                        </div>
+                        <div class="team-description">${escapeHtml(team.description || 'No team description yet.')}</div>
+                        <div class="team-stat-grid">
+                            <div class="team-stat team-stat-wide">
+                                <div class="team-stat-label">Head Coach</div>
+                                <div class="team-stat-value">${escapeHtml(team.headCoachName || '-')}</div>
+                            </div>
+                            <div class="team-stat">
+                                <div class="team-stat-label">Coaches</div>
+                                <div class="team-stat-value">${escapeHtml(team.coachCount || 0)}</div>
+                            </div>
+                            <div class="team-stat">
+                                <div class="team-stat-label">Players</div>
+                                <div class="team-stat-value">${escapeHtml(team.playerCount || 0)}</div>
+                            </div>
+                        </div>
+                        <div class="team-card-actions">
+                            <button type="button" class="btn btn-outline-secondary btn-view-team" data-id="${escapeHtml(team.id || '')}">View</button>
+                            ${team.canEdit ? `<button type="button" class="btn btn-primary btn-edit-team" data-id="${escapeHtml(team.id || '')}">Edit Team</button>` : ''}
+                            ${team.canDelete ? `<button type="button" class="btn btn-outline-danger btn-delete-team" data-id="${escapeHtml(team.id || '')}">Delete Team</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            $('#teamGrid').html(html);
+        }
+
+        function loadTeamDetail(teamId, forEdit) {
+            $.ajax({
+                url: API_ROOT + (token ? '/team/' + teamId : '/team/public/' + teamId),
+                type: 'GET',
+                headers: getAuthHeaders(),
+                success: function (res) {
+                    if (res.code !== 200 || !res.data) {
+                        showFeedbackModal('Team Error', res.msg || 'Unable to load this team right now.');
+                        return;
+                    }
+                    if (forEdit) {
+                        openEditModal(res.data);
+                    } else {
+                        openViewModal(res.data);
+                    }
+                },
+                error: function () {
+                    showFeedbackModal('Team Error', 'Unable to load this team right now.');
+                }
+            });
+        }
+
+        function openViewModal(team) {
+            $('#viewTeamName').text(team.name || '');
+            $('#viewTeamSection').text(team.sectionName || 'Unassigned Section');
+            $('#viewTeamAgeGroup').text(team.ageGroup || '');
+            $('#viewTeamStatus').text((team.status || 'ACTIVE') === 'INACTIVE' ? 'Inactive' : 'Active');
+            $('#viewTeamDescription').text(team.description || 'No team description yet.');
+
+            const coachHtml = (team.coaches || []).length
+                ? team.coaches.map(function (coach) {
+                    return `
+                        <div class="list-group-item px-0">
+                            <div class="d-flex justify-content-between align-items-center gap-3">
+                                <div>
+                                    <div class="fw-bold">${escapeHtml(coach.coachName || '')}</div>
+                                    <div class="text-muted small">${escapeHtml(coach.coachEmail || '')}</div>
+                                </div>
+                                <span class="team-pill">${escapeHtml((coach.coachRole || 'ASSISTANT_COACH') === 'HEAD_COACH' ? 'Head Coach' : 'Assistant Coach')}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : '<div class="text-muted">No coaches assigned.</div>';
+            $('#viewCoachList').html(coachHtml);
+
+            const playerHtml = (team.players || []).length
+                ? team.players.map(function (player) {
+                    return `
+                        <tr>
+                            <td>${escapeHtml(player.nickName || '')}</td>
+                            <td>${escapeHtml(player.memberCategory || '')}</td>
+                            <td>${escapeHtml(normalizePosition(player.position) || '-')}</td>
+                        </tr>
+                    `;
+                }).join('')
+                : '<tr><td colspan="3" class="text-center text-muted py-4">No players assigned to this team yet.</td></tr>';
+            $('#viewPlayerList').html(playerHtml);
+
+            new bootstrap.Modal($('#teamViewModal')[0]).show();
+        }
+
+        function openEditModal(team) {
+            if (team && !team.canEdit) {
+                return;
+            }
+            const requestedTeamId = team && team.id ? String(team.id) : '';
+            if (token && currentUser && (currentUser.admin || String(currentUser.systemRoleName || '').toLowerCase() === 'coach') && playerOptionsTeamId !== requestedTeamId) {
+                loadPlayerOptions(team && team.id ? team.id : '').done(function () {
+                    openEditModal(team);
+                }).fail(function () {
+                    showFeedbackModal('Team Error', 'Unable to load available players right now.');
+                });
+                return;
+            }
+            if (token && !sectionOptions.length && (!team || team.canEdit || canCreateTeam)) {
+                loadSectionOptions().done(function () {
+                    openEditModal(team);
+                }).fail(function () {
+                    showFeedbackModal('Team Error', 'Unable to load available sections right now.');
+                });
+                return;
+            }
+            if (currentUser && currentUser.admin) {
+                loadCoachOptions(team && team.id ? team.id : '').done(function () {
+                    openEditModalAfterOptions(team);
+                }).fail(function () {
+                    showFeedbackModal('Team Error', 'Unable to load available coaches right now.');
+                });
+                return;
+            }
+            openEditModalAfterOptions(team);
+        }
+
+        function openEditModalAfterOptions(team) {
+            currentEditingTeam = team || {
+                canEdit: canCreateTeam,
+                canManageCoaches: canCreateTeam,
+                canDelete: false,
+                coaches: [],
+                players: []
+            };
+            $('#teamForm')[0].reset();
+            $('#teamId').val(team && team.id ? team.id : '');
+            $('#teamName').val(team && team.name ? team.name : '');
+            renderSectionOptions(team && team.sectionId ? String(team.sectionId) : '');
+            $('#teamAgeGroup').val(team && team.ageGroup ? team.ageGroup : '');
+            $('#teamDescription').val(team && team.description ? team.description : '');
+            $('#teamStatus').val(team && team.status ? team.status : 'ACTIVE');
+            $('#teamFormTitle').text(team && team.id ? 'Edit Team' : 'Create Team');
+
+            const selectedCoachIds = new Set(((team && team.coaches) || []).map(function (coach) { return String(coach.coachUserId); }));
+            const selectedHeadCoachId = ((team && team.coaches) || []).find(function (coach) { return coach.coachRole === 'HEAD_COACH'; })?.coachUserId;
+            const selectedPlayerIds = new Set(((team && team.players) || []).map(function (player) { return String(player.playerId); }));
+
+            if (currentEditingTeam.canManageCoaches) {
+                const coachHtml = coachOptions.length ? coachOptions.map(function (coach) {
+                    const selected = selectedCoachIds.has(String(coach.userId));
+                    const headChecked = selectedHeadCoachId && String(selectedHeadCoachId) === String(coach.userId);
+                    const assignmentHint = coach.assignedTeamName && !selected
+                        ? '<div class="option-meta text-danger">Already assigned to ' + escapeHtml(coach.assignedTeamName) + '</div>'
+                        : '<div class="option-meta">' + escapeHtml(coach.email || '') + '</div>';
+                    return `
+                        <div class="option-row">
+                            <div>
+                                <div class="fw-bold">${escapeHtml(coach.nickName || '')}</div>
+                                ${assignmentHint}
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input coach-selector" type="checkbox" value="${escapeHtml(coach.userId || '')}" data-user-id="${escapeHtml(coach.userId || '')}" ${selected ? 'checked' : ''}>
+                                    <label class="form-check-label">Include</label>
+                                </div>
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input head-coach-radio" type="radio" name="headCoachUserId" value="${escapeHtml(coach.userId || '')}" data-user-id="${escapeHtml(coach.userId || '')}" ${(selected && headChecked) ? 'checked' : ''} ${selected ? '' : 'disabled'}>
+                                    <label class="form-check-label">Head Coach</label>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('') : '<div class="px-3 py-4 text-muted text-center">No active coach accounts are available yet.</div>';
+                $('#coachOptionList').html(coachHtml).closest('.mb-4').show();
+            } else {
+                const readonlyCoachHtml = (team && team.coaches && team.coaches.length) ? team.coaches.map(function (coach) {
+                    return `
+                        <div class="option-row">
+                            <div>
+                                <div class="fw-bold">${escapeHtml(coach.coachName || '')}</div>
+                                <div class="option-meta">${escapeHtml(coach.coachEmail || '')}</div>
+                            </div>
+                            <span class="team-pill">${escapeHtml((coach.coachRole || 'ASSISTANT_COACH') === 'HEAD_COACH' ? 'Head Coach' : 'Assistant Coach')}</span>
+                        </div>
+                    `;
+                }).join('') : '<div class="px-3 py-4 text-muted text-center">No coaching group assigned yet.</div>';
+                $('#coachOptionList').html(readonlyCoachHtml).closest('.mb-4').show();
+            }
+
+            renderPlayerOptions(selectedPlayerIds);
+            $('#teamName, #teamSection, #teamAgeGroup, #teamDescription, #teamStatus').prop('disabled', !currentEditingTeam.canEdit);
+            $('#playerOptionList :input').prop('disabled', !currentEditingTeam.canEdit);
+
+            new bootstrap.Modal($('#teamEditModal')[0]).show();
+        }
+
+        function renderSectionOptions(selectedSectionId) {
+            if (!sectionOptions.length) {
+                $('#teamSection').html('<option value="">No sections available</option>');
+                return;
+            }
+            const optionsHtml = ['<option value="">Choose a section</option>'].concat(sectionOptions.map(function (section) {
+                const selected = String(section.id) === String(selectedSectionId) ? ' selected' : '';
+                const label = (section.name || '') + (section.sectionType ? (' (' + formatSectionType(section.sectionType) + ')') : '');
+                return '<option value="' + escapeHtml(section.id || '') + '"' + selected + '>' + escapeHtml(label) + '</option>';
+            })).join('');
+            $('#teamSection').html(optionsHtml);
+        }
+
+        function renderPlayerOptions(selectedPlayerIds) {
+            const allowedCategory = getAllowedMemberCategoryForSelectedSection();
+            const filteredPlayers = playerOptions.filter(function (player) {
+                return !allowedCategory || String(player.memberCategory || '').toLowerCase() === allowedCategory.toLowerCase();
+            });
+            const playerHtml = filteredPlayers.length ? filteredPlayers.map(function (player) {
+                const selected = selectedPlayerIds.has(String(player.playerId));
+                return `
+                    <div class="option-row">
+                        <div>
+                            <div class="fw-bold">${escapeHtml(player.nickName || '')}</div>
+                            <div class="option-meta">${escapeHtml(player.memberCategory || '')} | ${escapeHtml(normalizePosition(player.position) || 'No position')}</div>
+                        </div>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input player-selector" type="checkbox" value="${escapeHtml(player.playerId || '')}" ${selected ? 'checked' : ''}>
+                            <label class="form-check-label">Assign</label>
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<div class="px-3 py-4 text-muted text-center">No eligible players match this section yet.</div>';
+            $('#playerOptionList').html(playerHtml);
+        }
+
+        function getAllowedMemberCategoryForSelectedSection() {
+            const sectionId = String($('#teamSection').val() || '');
+            const section = sectionOptions.find(function (item) {
+                return String(item.id) === sectionId;
+            });
+            if (!section) {
+                return '';
+            }
+            if (section.sectionType === 'SENIOR') {
+                return 'Player';
+            }
+            if (section.sectionType === 'JUNIOR') {
+                return 'Junior Player';
+            }
+            return '';
+        }
+
+        function saveTeam() {
+            const selectedCoachIds = currentEditingTeam && currentEditingTeam.canManageCoaches
+                ? $('.coach-selector:checked').map(function () { return String($(this).val()); }).get()
+                : (((currentEditingTeam && currentEditingTeam.coaches) || []).map(function (coach) { return String(coach.coachUserId); }));
+            const headCoachId = currentEditingTeam && currentEditingTeam.canManageCoaches
+                ? ($('input[name="headCoachUserId"]:checked').val() || '')
+                : String((((currentEditingTeam && currentEditingTeam.coaches) || []).find(function (coach) { return coach.coachRole === 'HEAD_COACH'; }) || {}).coachUserId || '');
+            const selectedPlayerIds = $('.player-selector:checked').map(function () {
+                return String($(this).val());
+            }).get();
+
+            if (currentEditingTeam && currentEditingTeam.canManageCoaches && selectedCoachIds.length < 3) {
+                showFeedbackModal('Team Validation', 'Each team must have at least three coaches.');
+                return;
+            }
+            if (currentEditingTeam && currentEditingTeam.canManageCoaches && (!headCoachId || !selectedCoachIds.includes(String(headCoachId)))) {
+                showFeedbackModal('Team Validation', 'Please select exactly one head coach from the chosen coaching group.');
+                return;
+            }
+
+            const coachPayload = selectedCoachIds.map(function (coachUserId) {
+                return {
+                    coachUserId: coachUserId,
+                    coachRole: String(coachUserId) === String(headCoachId) ? 'HEAD_COACH' : 'ASSISTANT_COACH'
+                };
+            });
+
+            $.ajax({
+                url: API_ROOT + '/team/save',
+                type: 'POST',
+                headers: Object.assign({ 'Content-Type': 'application/json' }, getAuthHeaders()),
+                data: JSON.stringify({
+                    id: $('#teamId').val() || null,
+                    name: $('#teamName').val().trim(),
+                    sectionId: $('#teamSection').val() || null,
+                    ageGroup: $('#teamAgeGroup').val().trim(),
+                    description: $('#teamDescription').val().trim(),
+                    status: $('#teamStatus').val(),
+                    coaches: coachPayload,
+                    playerIds: selectedPlayerIds
+                }),
+                success: function (res) {
+                    if (res.code === 200) {
+                        bootstrap.Modal.getInstance($('#teamEditModal')[0])?.hide();
+                        loadTeams();
+                        showFeedbackModal('Team Saved', 'Team saved successfully.');
+                    } else {
+                        showFeedbackModal('Team Error', res.msg || 'Unable to save this team right now.');
+                    }
+                },
+                error: function () {
+                    showFeedbackModal('Team Error', 'Unable to save this team right now.');
+                }
+            });
+        }
+
+        function normalizePosition(position) {
+            const allowed = [
+                'Full back',
+                'Wing',
+                'Centre',
+                'Fly half',
+                'Scrum half',
+                'Hooker',
+                'Prop',
+                '2nd row',
+                'Back row'
+            ];
+            return allowed.includes(position) ? position : '';
+        }
+
+        function formatSectionType(sectionType) {
+            if (sectionType === 'SENIOR') {
+                return 'Senior';
+            }
+            if (sectionType === 'JUNIOR') {
+                return 'Junior';
+            }
+            return sectionType || '';
+        }
+    });
+</script>
+</body>
+</html>

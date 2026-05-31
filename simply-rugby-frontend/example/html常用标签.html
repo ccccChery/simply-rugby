@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!--当前页面的编码格式是UTF-8的定义-->
+    <meta charset="UTF-8">
+    <!--浏览器选项卡上显示的文字信息-->
+    <title>html常用标签</title>
+</head>
+<!--body就是浏览器白色区域，所有的标签都写在body中-->
+<body>
+<!--记住!!下面所有id的地方，id要保持唯一，不能有重名的，在同一个页面中一定是这样-->
+<!--input是html中的组件，type="text“表示输入框输入的是文本内容-->
+<!--id和name我们一般保持一致，可以参考我们在java中变量的命名方式，表示这个文本框的含义-->
+<!--placeholder的内容就是如果我们文本框为空的时候显示的内容，一般是提示性文字-->
+<!--value就是首次访问时候的默认值是什么-->
+<input type="text" id="userName" name="userName" value="chery" placeholder="请输入用户名">
+
+<!--input是html中的组件，type="password"表示输入框输入的是密码-->
+<!--如果是确认密码的文本框，type也是password，切记!!!!!-->
+<!--id和name我们一般保持一致，可以参考我们在java中变量的命名方式，表示这个文本框的含义-->
+<!--placeholder的内容就是如果我们文本框为空的时候显示的内容，一般是提示性文字-->
+<input type="password" id="password" name="password" placeholder="请输入密码">
+
+<!--按钮标签type为button的时候需要我们自己去做点击事件，详见jquery示例-->
+<button type="button" id="btn" name="btn">登录(button)</button>
+<!--按钮标签type为submit要配合form标签使用，使用方法详见jquery示例-->
+<button type="submit" id="submit" name="submit">登录(submit)</button>
+<!--图片标签，src是链接我们图片的路径地址，可以是一个http链接，也可以是本地链接-->
+<!--本地链接一定要是相对路径，相对路径逻辑是当前这个页面相对于面片的位置-->
+<!--"../"的相对路径表示当前文件所在文件夹的上一层文件夹-->
+<img id="img" name="img" src="">
+
+<!--下拉选择框，option就是下拉选择框内的选项-->
+<!--中文就是用户可以看到的文字，option中的value就是我们要存到数据库的值-->
+<select id="selectCity" name="selectCity">
+    <option value="bj">北京</option>
+    <option value="sh">上海</option>
+    <option value="gz">广州</option>
+    <option value="sz">深圳</option>
+</select>
+
+<!--a标签就是超链接，href就是跳转的路径，下方举两个例子一个是外站，一个是本站-->
+<!--本站链接就是相对路径-->
+<!--target="_blank"如果加上这句话，那么点击时候会跳出一个新的选项卡，不加就在本页跳转-->
+<a id="linkPage" name="linkPage" href="https:www.baidu.com" target="_blank">百度</a>
+<a id="linkLogin" name="linkLogin" href="../login_bootstrap.html">转到登录</a>
+
+<!--h标签是标题标签，类似于word里面设置的标题-->
+<h1>我是h1标题</h1>
+<h2>我是h2标题</h2>
+<h3>我是h3标题</h3>
+<h4>我是h4标题</h4>
+<h5>我是h5标题</h5>
+<h6>我是h6标题</h6>
+
+<!--表单标签，属性有action我们不写，method我们也不写，因为要通过jQuery控制-->
+<!--表单标签内，我们一般放置input标签，button标签，select标签，这些可以输入可选择-->
+<!--button按钮，type如果是在form标签内部，一般type="submit"-->
+<form></form>
+
+<!--div标签是最常用最常用最常用的标签，一般叫div层或div块，独占一整行(如果不用css控制)-->
+<!--div内可以放置任何组件，把多个组件包裹在一起，来集体控制显示位置等-->
+<!--也就是只需要控制div的位置，内部组件的位置也跟随变化-->
+<div></div>
+
+<!--input标签 type为checkbox就是单选框，一般记住我这种选项就采用这个标签-->
+<input type="checkbox" id="cb" name="cb">单选框
+
+
+<!--表格标签-->
+<!--thead代表表头内容，tr代表一行，td代表一列，一个tr内可以包含多个td-->
+<!--tbody代表表格数据内容，tr代表一行，td代表一列，一个tr内可以包含多个td-->
+<table>
+    <thead>
+    <tr>
+        <td>表头1</td>
+        <td>表头2</td>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <td>数据1</td>
+        <td>数据2</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

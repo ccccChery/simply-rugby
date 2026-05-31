@@ -1,0 +1,26 @@
+#server port是端口号，很关键，
+#我们前端访问时候http;//localhost:8000,这个8000联是这里定义的
+server:
+  port: 8000
+#应用的名称，可以不写，但一般都写，表示这个项目是什么项目，含名围项目名一致
+spring:
+  application:
+    name: simply-rugby
+#数据库的连接配置
+  datasource:
+    #驱动用的我们在pom,xml中的mysql-connector-j中的驱动包
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    #团定写法，数据库连接，localhost表示连接你本机的mysql服务，
+    #3306是mysql的端口号(默认)，sqa_db是数据库的名字
+    url: jdbc:mysql://localhost:3306/yf_db
+    #在navicat中创建连接时候填写的mysql的用户名，默认都是root，除非自己改过
+    username: root
+    #在navicat中创建连接时候填写的mysql的密码，这个是安装mysql时候自己定义的，记一辈子
+    password: 123456
+#mybatis的配置
+mybatis-plus:
+  configuration:
+    #用于在控制台输出我们执行各种方法时候到底执行了什么sgl语句
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    #非常关键!将数据库表中字段中带有下划线的转换成java中的驼峰命名法
+    map-underscore-to-camel-case: true
